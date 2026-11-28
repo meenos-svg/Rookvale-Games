@@ -83,7 +83,9 @@ enum class WorldPinCategory {
     FERRY,
     DUNGEON,
     /** A named quarter inside a city, shown only when zoomed in close. */
-    DISTRICT
+    DISTRICT,
+    /** Where a town keeps its depot (item storage). */
+    DEPOT
 }
 
 /**
@@ -531,6 +533,25 @@ object WorldBiomeBlueprint {
      * Empires, Cities, Ocean Ports, and Major Dungeons show at overview zoom (`1.0x`);
      * Forward Camps (`CAMP`) and exact settlement level badges auto-reveal when zoomed in (`>= 1.6x`).
      */
+    /** Every town's depot (item storage), so players can find where to stash their loot. Coordinates are the depot tile. */
+    val townDepots: List<Triple<String, Int, Int>> = listOf(
+        Triple("Rookvale City", 1358, 582),
+        Triple("Spirewood Crossing Camp", 1038, 589),
+        Triple("Mirewatch", 537, 586),
+        Triple("Boghollow Stilt Camp", 354, 557),
+        Triple("Sunleaf Stilt Village", 956, 992),
+        Triple("Sunspire", 369, 788),
+        Triple("Scorchwind Nomad Camp", 310, 908),
+        Triple("Frostpeak", 1390, 199),
+        Triple("Boreal Watch Camp", 1263, 254),
+        Triple("Ashen Bastion", 379, 256),
+        Triple("Duskport Shadow Keep", 899, 246),
+        Triple("Ember Watch Citadel", 1457, 948)
+    )
+
+    /** Depot pins show as soon as the map is zoomed in a little, before districts. */
+    const val DEPOT_MIN_ZOOM = 1.8f
+
     /** City district pins appear once the map is zoomed in close enough to see the streets. */
     const val DISTRICT_MIN_ZOOM = 2.5f
 
@@ -627,6 +648,10 @@ object WorldBiomeBlueprint {
             add(WorldMapPin("dng_tomb", "Tomb of Akhet (-30)", FrontierSiteFloors.TOMB_ENTRY_X, FrontierSiteFloors.TOMB_ENTRY_Y, WorldPinCategory.DUNGEON, "Floor -30 • ${BiomeProgressionRules.dungeonRecommendedLevelLabel(-30)}", BiomeProgressionRules.dungeonRecommendedLevelLabel(-30), 1.0f))
             add(WorldMapPin("dng_rift", "Scorchglass Rift (-31)", FrontierSiteFloors.RIFT_ENTRY_X, FrontierSiteFloors.RIFT_ENTRY_Y, WorldPinCategory.DUNGEON, "Floor -31 • ${BiomeProgressionRules.dungeonRecommendedLevelLabel(-31)}", BiomeProgressionRules.dungeonRecommendedLevelLabel(-31), 1.0f))
             add(WorldMapPin("dng_rimeheart", "Rimeheart Caverns (-32)", FrontierSiteFloors.RIMEHEART_ENTRY_X, FrontierSiteFloors.RIMEHEART_ENTRY_Y, WorldPinCategory.DUNGEON, "Floor -32 • ${BiomeProgressionRules.dungeonRecommendedLevelLabel(-32)}", BiomeProgressionRules.dungeonRecommendedLevelLabel(-32), 1.0f))
+            townDepots.forEach { (town, x, y) ->
+                val slug = town.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
+                add(WorldMapPin("depot_$slug", "Depot", x, y, WorldPinCategory.DEPOT, "$town • store your items", "", DEPOT_MIN_ZOOM))
+            }
             BiomeCities.districts.forEach { (city, list) ->
                 list.forEach { d ->
                     val slug = d.name.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')

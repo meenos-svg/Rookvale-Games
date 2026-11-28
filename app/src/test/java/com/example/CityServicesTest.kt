@@ -210,6 +210,24 @@ class CityServicesTest {
     }
 
     @Test
+    fun everyTownDepotIsMarkedOnTheWorldMap() {
+        val f0 = WorldMaps.getFloor(0)
+        val depotTiles = setOf(TileType.DEPOT_CHEST, TileType.MINI_DEPOT)
+        val pins = WorldBiomeBlueprint.worldMapPins.filter { it.category == WorldPinCategory.DEPOT }
+        assertEquals(WorldBiomeBlueprint.townDepots.size, pins.size)
+        pins.forEach { pin ->
+            assertTrue("${pin.subtitle} pin must sit on a depot", f0.tileAt(pin.x, pin.y) in depotTiles)
+            assertEquals("Depot", pin.label)
+        }
+        // Every town with a depot has a pin inside it
+        for (town in WorldBiomeBlueprint.secondarySettlements) {
+            val hasDepot = (town.minY..town.maxY).any { y -> (town.minX..town.maxX).any { x -> f0.tileAt(x, y) in depotTiles } }
+            if (hasDepot) assertTrue("${town.name} needs a depot pin", pins.any { town.contains(it.x, it.y) })
+        }
+        assertTrue(pins.any { it.subtitle.startsWith("Rookvale City") })
+    }
+
+    @Test
     fun grimmawQuarryNowSitsInTheFrostpeakBand() {
         val monsters = WorldMaps.initialMonsters()
         monsters.filter { it.floor == -5 }.forEach { assertTrue("${it.type} Lv ${it.level}", it.level in 42..46) }
