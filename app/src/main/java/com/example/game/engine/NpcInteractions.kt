@@ -266,6 +266,7 @@ object NpcInteractions {
         val cmd = action.substringBefore(':')
         val arg = action.substringAfter(':', "")
         LootCollection.handleAction(state, cmd, arg, nowMs)?.let { return it }
+        TalentEngine.handleAction(state, cmd, arg)?.let { return it }
         return when (cmd) {
             "hunt_accept" -> acceptContract(state, arg)
             "hunt_abandon" -> abandonContract(state)
