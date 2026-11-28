@@ -253,7 +253,7 @@ fun SlideUpGamePanel(
                         onBindRune = onBindRune,
                         onInspectItem = { inspectedItem = it }
                     )
-                    ActivePanel.SKILLS -> SkillsPanelContent(state)
+                    ActivePanel.SKILLS -> SkillsAndTalentsContent(state = state, skills = { SkillsPanelContent(state) }, onAction = onNpcAction)
                     ActivePanel.DEPOT -> DepotPanelContent(
                         state = state,
                         onDepositItem = onDepositItem,

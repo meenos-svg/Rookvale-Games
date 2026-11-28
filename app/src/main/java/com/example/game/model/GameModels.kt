@@ -1962,7 +1962,20 @@ data class GameWorldState(
         y = playerY
     )
 
-    fun effectiveMaxHp(): Int = maxHp + equipment.totalBonusMaxHp()
+    fun effectiveMaxHp(): Int {
+        val base = maxHp + equipment.totalBonusMaxHp()
+        val pct = talentBonus(TalentEffect.HP_PCT)
+        return if (pct <= 0.0) base else (base * (1.0 + pct / 100.0)).toInt()
+    }
+
+    /** Gear armor plus armor from talents. */
+    fun effectiveArmor(): Int = equipment.totalArmor() + talentBonus(TalentEffect.ARMOR).toInt()
+
+    /** Mana cost after the Mana Weaving talents (never below 1). */
+    fun effectiveManaCost(baseCost: Int): Int {
+        val pct = talentBonus(TalentEffect.MANA_COST_PCT)
+        return if (pct <= 0.0 || baseCost <= 0) baseCost else kotlin.math.ceil(baseCost * (1.0 - pct / 100.0)).toInt().coerceAtLeast(1)
+    }
 
     fun unmetEquipRequirements(def: ItemDefinition): List<String> {
         val unmet = mutableListOf<String>()
@@ -1983,7 +1996,7 @@ data class GameWorldState(
     fun meetsEquipRequirements(def: ItemDefinition): Boolean = unmetEquipRequirements(def).isEmpty()
 
     fun effectiveProcChancePercent(proc: EquipmentProc): Int =
-        (proc.triggerChancePercent + equipment.totalProcChanceBonusPct()).coerceIn(1, 60)
+        (proc.triggerChancePercent + equipment.totalProcChanceBonusPct() + talentBonus(TalentEffect.PROC_CHANCE_PCT).toInt()).coerceIn(1, 60)
 
     fun toolBagWeightOz(): Double =
         toolBag.sumOf { ItemCatalog.get(it.itemId).weightOz * TOOL_BAG_WEIGHT_MULTIPLIER * it.count }

@@ -10,6 +10,8 @@ import com.example.game.model.ProcAoeEffect
 import com.example.game.model.ProcBonusEffect
 import com.example.game.model.ProcTriggerType
 import com.example.game.model.ProcVisualStyle
+import com.example.game.model.TalentEffect
+import com.example.game.model.talentBonus
 import com.example.game.world.WorldMaps
 import kotlin.math.hypot
 import kotlin.math.max
@@ -281,7 +283,7 @@ object EquipmentProcEngine {
             return ProcExecutionResult(state, triggered = false)
         }
 
-        val effectiveMaxTargets = (proc.maxTargets + state.equipment.totalProcExtraTargets()).coerceAtLeast(1)
+        val effectiveMaxTargets = (proc.maxTargets + state.equipment.totalProcExtraTargets() + state.talentBonus(TalentEffect.PROC_TARGETS).toInt()).coerceAtLeast(1)
         val radiusLimit = proc.aoeRadiusTiles + 0.15f
 
         // Strictly hostile living monsters on the same floor outside Protection Zones
@@ -306,7 +308,7 @@ object EquipmentProcEngine {
 
         var s = state
         val localId = s.saveId.ifBlank { "local" }
-        val powerBonusMult = 1.0 + s.equipment.totalProcPowerBonusPct() / 100.0
+        val powerBonusMult = 1.0 + (s.equipment.totalProcPowerBonusPct() + s.talentBonus(TalentEffect.PROC_POWER_PCT)) / 100.0
         var totalDamage = 0
         var slainCount = 0
         val hitCoords = mutableListOf<Pair<Float, Float>>()

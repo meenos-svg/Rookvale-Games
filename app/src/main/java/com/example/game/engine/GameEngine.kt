@@ -1141,7 +1141,9 @@ object GameEngine {
         val target = state.monsters.firstOrNull { it.id == state.targetMonsterId && it.floor == state.floor } ?: return state
 
         val weapon = state.equipment.weaponDef()
-        val intervalMs = weapon?.attackIntervalMs ?: 1000L
+        val baseIntervalMs = weapon?.attackIntervalMs ?: 1000L
+        val speedPct = state.talentBonus(TalentEffect.ATTACK_SPEED_PCT)
+        val intervalMs = if (speedPct > 0.0) (baseIntervalMs / (1.0 + speedPct / 100.0)).toLong() else baseIntervalMs
         if (nowMs - state.lastPlayerAttackMs < intervalMs) return state
 
         return performPlayerAutoAttack(state.copy(lastPlayerAttackMs = nowMs), target, nowMs)
@@ -1271,17 +1273,22 @@ object GameEngine {
 
         return when (weapon?.category) {
             ItemCategory.WEAPON_WAND -> {
-                if (s.mp >= weapon.manaCost) {
+                val wandCost = s.effectiveManaCost(weapon.manaCost)
+                if (s.mp >= wandCost) {
                     val magicMult = s.magicSkillMultiplier()
                     val basePower = weapon.attack + accessoryAtk + s.level * 0.65
-                    val rawDmg = (basePower * magicMult * Random.nextDouble(0.85, 1.18) * skillPenaltyMult * offVocationMult)
+                    val crit = rollTalentCrit(s)
+                    val rawDmg = (basePower * magicMult * Random.nextDouble(0.85, 1.18) * skillPenaltyMult * offVocationMult *
+                        talentDamageMult(s, TalentEffect.MAGIC_DMG_PCT) * (if (crit) TALENT_CRIT_MULT else 1.0))
                         .roundToInt().coerceAtLeast(6)
                     val dmg = mitigateMonsterDamage(rawDmg, effectiveTargetArmor, isMagic = true)
-                    s = s.copy(mp = s.mp - weapon.manaCost)
-                    s = awardMagicXpFromMana(s, weapon.manaCost, nowMs)
+                    s = s.copy(mp = s.mp - wandCost)
+                    s = awardMagicXpFromMana(s, wandCost, nowMs)
+                    if (crit) s = s.addFloatingInternal(s.floor, target.x.toFloat(), target.y.toFloat() - 0.6f, "CRIT!", FloatingTextKind.BLOCK, nowMs)
                     s = s.addProjectileInternal(s.floor, s.playerX.toFloat(), s.playerY.toFloat(), target.x.toFloat(), target.y.toFloat(), ProjectileKind.ENERGY_BOLT, nowMs)
                     s = s.queuePlayerFx(null, null, PlayerActionState.CASTING)
                     s = applyDamageToMonster(s, target.id, dmg, nowMs, projectileKind = ProjectileKind.ENERGY_BOLT)
+                    s = applyTalentLifesteal(s, dmg)
                     EquipmentProcEngine.resolveAttackProcs(s, target, dmg, nowMs)
                 } else if (dist <= 1) {
                     val meleeMult = s.attackSkillMultiplier(s.skills.fist.level)
@@ -1315,23 +1322,29 @@ object GameEngine {
                     val ammoDef = ItemCatalog.get(chosenAmmoId)
                     ammoAtkBonus = ammoDef.attack
                     projKind = if (neededKind == AmmoKind.QUARRELS) ProjectileKind.BOLT else ProjectileKind.ARROW
+                    val savedAmmo = Random.nextDouble() * 100.0 < s.talentBonus(TalentEffect.AMMO_SAVE_PCT)
                     s = s.copy(
                         equipment = s.equipment.copy(ammoId = chosenAmmoId),
-                        backpack = removeItemPublic(s.backpack, chosenAmmoId, 1)
+                        backpack = if (savedAmmo) s.backpack else removeItemPublic(s.backpack, chosenAmmoId, 1)
                     )
                 }
 
-                val hitChance = (0.76 + (s.skills.distance.level - 10) * 0.015).coerceAtMost(0.96)
+                val hitChance = (0.76 + (s.skills.distance.level - 10) * 0.015).coerceAtMost(0.96) +
+                    s.talentBonus(TalentEffect.HIT_CHANCE_PCT) / 100.0
                 s = advanceSkillPublic(s, SkillType.DISTANCE, 3.0, nowMs)
                 s = s.addProjectileInternal(s.floor, s.playerX.toFloat(), s.playerY.toFloat(), target.x.toFloat(), target.y.toFloat(), projKind, nowMs)
                 if (Random.nextDouble() <= hitChance) {
                     val distMult = s.attackSkillMultiplier(s.skills.distance.level)
                     val basePower = weapon.attack + ammoAtkBonus + accessoryAtk + s.level * 0.60
-                    val rawDmg = (basePower * distMult * Random.nextDouble(0.80, 1.20) * skillPenaltyMult * offVocationMult)
+                    val crit = rollTalentCrit(s)
+                    val rawDmg = (basePower * distMult * Random.nextDouble(0.80, 1.20) * skillPenaltyMult * offVocationMult *
+                        talentDamageMult(s, TalentEffect.DISTANCE_DMG_PCT) * (if (crit) TALENT_CRIT_MULT else 1.0))
                         .roundToInt().coerceAtLeast(5)
                     val dmg = mitigateMonsterDamage(rawDmg, effectiveTargetArmor, isMagic = false)
                     s = s.queuePlayerFx(null, null, PlayerActionState.ATTACKING)
+                    if (crit) s = s.addFloatingInternal(s.floor, target.x.toFloat(), target.y.toFloat() - 0.6f, "CRIT!", FloatingTextKind.BLOCK, nowMs)
                     s = applyDamageToMonster(s, target.id, dmg, nowMs, projectileKind = projKind)
+                    s = applyTalentLifesteal(s, dmg)
                     EquipmentProcEngine.resolveAttackProcs(s, target, dmg, nowMs)
                 } else {
                     s.addFloatingInternal(s.floor, target.x.toFloat(), target.y.toFloat(), "MISS", FloatingTextKind.BLOCK, nowMs)
@@ -1345,14 +1358,36 @@ object GameEngine {
                 val activeLevel = s.skills.levelFor(meleeSkillType)
                 val meleeMult = s.attackSkillMultiplier(activeLevel)
                 val basePower = baseAtk + s.level * 0.60
-                val rawDmg = (basePower * meleeMult * Random.nextDouble(0.80, 1.20) * skillPenaltyMult * offVocationMult)
+                val crit = rollTalentCrit(s)
+                val rawDmg = (basePower * meleeMult * Random.nextDouble(0.80, 1.20) * skillPenaltyMult * offVocationMult *
+                    talentDamageMult(s, TalentEffect.MELEE_DMG_PCT) * (if (crit) TALENT_CRIT_MULT else 1.0))
                     .roundToInt().coerceAtLeast(4)
                 val dmg = mitigateMonsterDamage(rawDmg, effectiveTargetArmor, isMagic = false)
                 s = s.queuePlayerFx(null, null, PlayerActionState.ATTACKING)
+                if (crit) s = s.addFloatingInternal(s.floor, target.x.toFloat(), target.y.toFloat() - 0.6f, "CRIT!", FloatingTextKind.BLOCK, nowMs)
                 s = applyDamageToMonster(s, target.id, dmg, nowMs)
+                s = applyTalentLifesteal(s, dmg)
                 EquipmentProcEngine.resolveAttackProcs(s, target, dmg, nowMs)
             }
         }
+    }
+
+    /** Critical hits from talents deal this much extra damage. */
+    internal const val TALENT_CRIT_MULT = 1.6
+
+    private fun talentDamageMult(s: GameWorldState, effect: TalentEffect): Double = 1.0 + s.talentBonus(effect) / 100.0
+
+    private fun rollTalentCrit(s: GameWorldState): Boolean {
+        val pct = s.talentBonus(TalentEffect.CRIT_CHANCE_PCT)
+        return pct > 0.0 && Random.nextDouble() * 100.0 < pct
+    }
+
+    /** Life steal talents heal a share of the damage dealt. */
+    private fun applyTalentLifesteal(s: GameWorldState, dmg: Int): GameWorldState {
+        val pct = s.talentBonus(TalentEffect.LIFESTEAL_PCT)
+        if (pct <= 0.0 || dmg <= 0 || s.hp <= 0) return s
+        val heal = (dmg * pct / 100.0).roundToInt().coerceAtLeast(1)
+        return s.copy(hp = (s.hp + heal).coerceAtMost(s.effectiveMaxHp()))
     }
 
     internal fun applyDamageToMonster(
@@ -1683,7 +1718,7 @@ object GameEngine {
                     } else {
                         Random.nextInt(38, 66)
                     }
-                    val reduced = (rawDmg - (s.equipment.totalArmor() * 0.5).roundToInt()).coerceAtLeast(14)
+                    val reduced = (rawDmg - (s.effectiveArmor() * 0.5).roundToInt()).coerceAtLeast(14)
                     val casterName = caster?.type?.displayName ?: "Boss"
                     val special = caster?.type?.specialKind ?: BossSpecialKind.FLAME_BURST
                     val isVenom = event.inflictedStatus == "POISON" || special == BossSpecialKind.VENOM_NOVA
@@ -1904,11 +1939,13 @@ object GameEngine {
         if (state.magicLevel < runeDef.requiredMagicLevel) {
             return state.addLogInternal("You need Magic Level ${runeDef.requiredMagicLevel} to use this rune.")
         }
-        if (state.mp < runeDef.manaCost) {
-            return state.addLogInternal("Not enough Mana (${runeDef.manaCost} MP required for ${runeDef.name}).")
+        val runeCost = state.effectiveManaCost(runeDef.manaCost)
+        if (state.mp < runeCost) {
+            return state.addLogInternal("Not enough Mana ($runeCost MP required for ${runeDef.name}).")
         }
 
-        val healPower = ((runeDef.restoreAmount + state.magicLevel * 7 + state.level * 2) * Random.nextDouble(0.92, 1.12))
+        val healPower = ((runeDef.restoreAmount + state.magicLevel * 7 + state.level * 2) * Random.nextDouble(0.92, 1.12) *
+            (1.0 + state.talentBonus(TalentEffect.HEAL_PCT) / 100.0))
             .roundToInt().coerceAtLeast(40)
 
         // If player recently tapped/inspected a nearby remote ally in range who needs healing, cast on that ally!
@@ -1924,10 +1961,10 @@ object GameEngine {
         }
 
         var next = state.copy(
-            mp = (state.mp - runeDef.manaCost).coerceAtLeast(0),
+            mp = (state.mp - runeCost).coerceAtLeast(0),
             backpack = removeItemPublic(state.backpack, runeId, 1)
         )
-        next = awardMagicXpFromMana(next, runeDef.manaCost, nowMs)
+        next = awardMagicXpFromMana(next, runeCost, nowMs)
 
         return if (inspectedAlly != null) {
             next
@@ -1987,23 +2024,25 @@ object GameEngine {
         if (chebyshev(state.playerX, state.playerY, target.x, target.y) > runeDef.range) {
             return state.addLogInternal("Target is too far for ${runeDef.name} (range ${runeDef.range}).")
         }
-        if (state.mp < runeDef.manaCost) {
-            return state.addLogInternal("Not enough Mana (${runeDef.manaCost} MP required for ${runeDef.name}).")
+        val runeCost = state.effectiveManaCost(runeDef.manaCost)
+        if (state.mp < runeCost) {
+            return state.addLogInternal("Not enough Mana ($runeCost MP required for ${runeDef.name}).")
         }
 
         val magicMult = state.magicSkillMultiplier()
-        val rawDmg = ((runeDef.attack + state.level * 1.15) * magicMult * Random.nextDouble(0.88, 1.16))
+        val rawDmg = ((runeDef.attack + state.level * 1.15) * magicMult * Random.nextDouble(0.88, 1.16) *
+            (1.0 + state.talentBonus(TalentEffect.MAGIC_DMG_PCT) / 100.0))
             .roundToInt().coerceAtLeast(10)
         // Tier 2 HMM pierces extra armor via shock; Tier 4 SD hits hardest
         val effectiveArmor = if (runeId == "hmm_rune") (target.scaledArmor * 0.7).roundToInt() else target.scaledArmor
         val primaryDmg = mitigateMonsterDamage(rawDmg, effectiveArmor, isMagic = true)
 
         var next = state.copy(
-            mp = (state.mp - runeDef.manaCost).coerceAtLeast(0),
+            mp = (state.mp - runeCost).coerceAtLeast(0),
             playerFacing = directionToward(state.playerX, state.playerY, target.x, target.y),
             backpack = removeItemPublic(state.backpack, runeId, 1)
         )
-        next = awardMagicXpFromMana(next, runeDef.manaCost, nowMs)
+        next = awardMagicXpFromMana(next, runeCost, nowMs)
 
         val projKind = when (runeId) {
             "magic_dart_rune" -> ProjectileKind.ARCANE_DART
@@ -2435,7 +2474,7 @@ object GameEngine {
                                 .addFloatingInternal(s.floor, s.playerX.toFloat(), s.playerY.toFloat(), "IMMUNE", FloatingTextKind.BLOCK, nowMs)
                         } else {
                             val rawWave = Random.nextInt(curM.scaledMinDmg, curM.scaledMaxDmg + 12)
-                            val waveDmg = (rawWave - (s.equipment.totalArmor() * 0.5).roundToInt()).coerceAtLeast(14)
+                            val waveDmg = (rawWave - (s.effectiveArmor() * 0.5).roundToInt()).coerceAtLeast(14)
                             s = when {
                                 isVenomBoss -> s.copy(
                                     hp = (s.hp - waveDmg).coerceAtLeast(0),
@@ -2582,7 +2621,7 @@ object GameEngine {
                             .queuePlayerFx("DODGE!", FloatingTextKind.BLOCK, PlayerActionState.IDLE)
                     } else {
                         val rawDmg = Random.nextInt(curM.scaledMinDmg, curM.scaledMaxDmg + 1)
-                        val armorMit = s.equipment.totalArmor() * 0.65
+                        val armorMit = s.effectiveArmor() * 0.65
                         val glancingShieldMit = if (!isRanged && s.hasActiveShield()) s.equipment.shieldDefense() * 0.22 else 0.0
                         val reduced = (rawDmg - (if (isRanged) armorMit * 0.6 else (armorMit + glancingShieldMit) * Random.nextDouble(0.75, 1.05))).roundToInt()
 
