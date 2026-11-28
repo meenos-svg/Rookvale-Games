@@ -919,6 +919,37 @@ private fun BackpackPanelContent(
     }
 }
 
+/** Fold-out experience chart: total XP for each level around the hero's own. */
+@Composable
+private fun ExperienceChartSection(level: Int) {
+    var open by remember { mutableStateOf(false) }
+    Text(
+        if (open) "Experience chart ▴" else "Experience chart ▾",
+        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+        color = TorchGold,
+        modifier = Modifier.clickable { open = !open }.padding(vertical = 4.dp).testTag("xp_chart_toggle")
+    )
+    if (!open) return
+    val from = (level - 2).coerceAtLeast(1)
+    val rows = com.example.game.model.ExperienceChart.rows(level + 12).filter { it.first >= from }
+    Column(Modifier.fillMaxWidth().testTag("xp_chart")) {
+        Row(Modifier.fillMaxWidth()) {
+            Text("Level", Modifier.weight(0.7f), style = MaterialTheme.typography.labelSmall, color = ParchmentMuted)
+            Text("Total XP", Modifier.weight(1.2f), style = MaterialTheme.typography.labelSmall, color = ParchmentMuted)
+            Text("To next", Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = ParchmentMuted)
+        }
+        rows.forEach { (lv, total, step) ->
+            val mine = lv == level
+            val color = if (mine) TorchGold else if (lv < level) ParchmentMuted.copy(alpha = 0.6f) else ParchmentLight
+            Row(Modifier.fillMaxWidth().background(if (mine) TorchGold.copy(alpha = 0.12f) else androidx.compose.ui.graphics.Color.Transparent)) {
+                Text(if (mine) "▶ $lv" else "$lv", Modifier.weight(0.7f), style = MaterialTheme.typography.labelSmall, color = color)
+                Text("%,d".format(total), Modifier.weight(1.2f), style = MaterialTheme.typography.labelSmall, color = color)
+                Text("%,d".format(step), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = color)
+            }
+        }
+    }
+}
+
 @Composable
 private fun SkillsPanelContent(state: GameWorldState) {
     val meleeMult = String.format(Locale.US, "x%.2f DMG", state.attackSkillMultiplier(state.skills.melee.level))
@@ -941,13 +972,18 @@ private fun SkillsPanelContent(state: GameWorldState) {
                         Text("Character Level ${state.level}", style = MaterialTheme.typography.titleMedium, color = TorchGold)
                         Text(state.vocation.displayName, style = MaterialTheme.typography.labelLarge, color = ParchmentLight)
                     }
-                    Text("XP: ${state.xp} / ${state.nextLevelXp()}", style = MaterialTheme.typography.labelMedium, color = ParchmentMuted)
+                    Text("XP: ${"%,d".format(state.xp)} / ${"%,d".format(state.nextLevelXp())}", style = MaterialTheme.typography.labelMedium, color = ParchmentMuted)
                     LinearProgressIndicator(
                         progress = { state.levelProgressFraction() },
                         color = ExpEmerald,
                         trackColor = ObsidianVoid,
                         modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
                     )
+                    Text(
+                        "${"%,d".format((state.nextLevelXp() - state.xp).coerceAtLeast(0))} XP to Level ${state.level + 1}",
+                        style = MaterialTheme.typography.labelSmall, color = ExpEmerald
+                    )
+                    ExperienceChartSection(state.level)
                     if (state.vocation == Vocation.ADVENTURER) {
                         Text(
                             text = if (state.level >= ORACLE_MIN_LEVEL) {

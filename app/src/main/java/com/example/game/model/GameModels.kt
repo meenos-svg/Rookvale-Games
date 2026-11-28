@@ -2124,11 +2124,7 @@ data class GameWorldState(
         return if (isRanged) meleeDodge * 0.5 else meleeDodge
     }
 
-    fun xpForLevel(lvl: Int): Long {
-        if (lvl <= 1) return 0L
-        val n = (lvl - 1).toLong()
-        return (50L * n * n + 50L * n)
-    }
+    fun xpForLevel(lvl: Int): Long = ExperienceChart.totalXpForLevel(lvl)
 
     fun nextLevelXp(): Long = xpForLevel(level + 1)
 
