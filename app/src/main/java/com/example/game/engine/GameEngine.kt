@@ -301,7 +301,8 @@ object GameEngine {
             tunicColorIndex = save.tunicColorIndex.coerceIn(0, AdventurerPalette.tunicColors.lastIndex),
             hairColorIndex = save.hairColorIndex.coerceIn(0, AdventurerPalette.hairColors.lastIndex),
             level = save.level,
-            xp = save.xp,
+            // Experience chart change: heroes keep their level and start that level's bar from 0%
+            xp = maxOf(save.xp, ExperienceChart.totalXpForLevel(save.level)),
             hp = loadedHp,
             maxHp = save.maxHp,
             mp = save.mp.coerceIn(0, save.maxMp),
