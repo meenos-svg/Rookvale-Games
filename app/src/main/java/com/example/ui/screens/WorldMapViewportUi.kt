@@ -59,7 +59,9 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -158,7 +160,7 @@ object WorldMapViewportCamera {
         return pins.filter { pin ->
             val categoryEnabled = when (pin.category) {
                 WorldPinCategory.EMPIRE, WorldPinCategory.CITY, WorldPinCategory.CAMP, WorldPinCategory.FORGE,
-                WorldPinCategory.DISTRICT -> showCities
+                WorldPinCategory.DISTRICT, WorldPinCategory.DEPOT -> showCities
                 WorldPinCategory.FERRY -> showFerries
                 WorldPinCategory.DUNGEON -> showDungeons
             }
@@ -1186,6 +1188,7 @@ fun EnhancedRegionalWorldMapContent(
                                     WorldPinCategory.FERRY -> Color(0xFF47B8FF)
                                     WorldPinCategory.DUNGEON -> TargetRed
                                     WorldPinCategory.DISTRICT -> Color(0xFFF2E3B6)
+                                    WorldPinCategory.DEPOT -> Color(0xFF4FC3A1)
                                 }
                                 val baseRadius = when (pin.category) {
                                     WorldPinCategory.EMPIRE -> 5.8f
@@ -1195,6 +1198,7 @@ fun EnhancedRegionalWorldMapContent(
                                     WorldPinCategory.FERRY -> 4.2f
                                     WorldPinCategory.DUNGEON -> 4.0f
                                     WorldPinCategory.DISTRICT -> 3.2f
+                                    WorldPinCategory.DEPOT -> 4.0f
                                 }
                                 val pinRadius = (baseRadius + zoomFactor * 2.2f).coerceIn(4.0f, 8.2f)
                                 if (pin.category == WorldPinCategory.FORGE) {
@@ -1206,6 +1210,14 @@ fun EnhancedRegionalWorldMapContent(
                                     drawLine(Color(0xFFFFD68A), Offset(pos.x - r, pos.y - r * 0.25f), Offset(pos.x + r, pos.y - r * 0.25f), strokeWidth = 2.4f)
                                     drawLine(Color(0xFFFFB24C), Offset(pos.x, pos.y - r * 0.25f), Offset(pos.x, pos.y + r * 0.65f), strokeWidth = 2.0f)
                                     drawLine(Color(0xFFFFB24C), Offset(pos.x - r * 0.65f, pos.y + r * 0.65f), Offset(pos.x + r * 0.65f, pos.y + r * 0.65f), strokeWidth = 2.0f)
+                                } else if (pin.category == WorldPinCategory.DEPOT) {
+                                    // Little treasure-chest badge: dark box, teal rim, gold lid band and lock
+                                    val r = pinRadius + 1.0f
+                                    drawRoundRect(Color.Black.copy(alpha = 0.88f), topLeft = Offset(pos.x - r - 1.6f, pos.y - r * 0.8f - 1.6f), size = Size((r + 1.6f) * 2, (r * 0.8f + 1.6f) * 2), cornerRadius = CornerRadius(3f, 3f))
+                                    drawRoundRect(Color(0xFF6B4A2B), topLeft = Offset(pos.x - r, pos.y - r * 0.8f), size = Size(r * 2, r * 1.6f), cornerRadius = CornerRadius(2f, 2f))
+                                    drawRoundRect(pinColor, topLeft = Offset(pos.x - r, pos.y - r * 0.8f), size = Size(r * 2, r * 1.6f), cornerRadius = CornerRadius(2f, 2f), style = Stroke(width = 1.4f))
+                                    drawLine(Color(0xFFFFD36B), Offset(pos.x - r, pos.y - r * 0.15f), Offset(pos.x + r, pos.y - r * 0.15f), strokeWidth = 1.6f)
+                                    drawCircle(Color(0xFFFFD36B), radius = 1.4f, center = Offset(pos.x, pos.y + r * 0.2f))
                                 } else if (pin.category == WorldPinCategory.DISTRICT) {
                                     // Small diamond marker for a city quarter
                                     val r = pinRadius * 0.9f
@@ -1226,6 +1238,7 @@ fun EnhancedRegionalWorldMapContent(
                                 }
                                 val showPinLabel = when {
                                     pin.category == WorldPinCategory.EMPIRE -> true
+                                    pin.category == WorldPinCategory.DEPOT -> true
                                     (pin.category == WorldPinCategory.CITY || pin.category == WorldPinCategory.CAMP || pin.category == WorldPinCategory.FORGE) &&
                                         camera.mapZoom >= WorldMapViewportCamera.CAMP_AND_LEVELS_MIN_ZOOM -> true
                                     camera.mapZoom >= 2.2f -> true
@@ -1234,6 +1247,8 @@ fun EnhancedRegionalWorldMapContent(
                                 if (showPinLabel) {
                                     val labelText = if (pin.category == WorldPinCategory.FORGE) {
                                         "⚒ ${pin.label.take(22)}"
+                                    } else if (pin.category == WorldPinCategory.DEPOT) {
+                                        "Depot"
                                     } else {
                                         WorldMapViewportCamera.formatPinLabel(pin, camera.mapZoom)
                                     }
@@ -1587,6 +1602,7 @@ fun EnhancedRegionalWorldMapContent(
                                 WorldPinCategory.FORGE -> Color(0xFFFFB74D)
                                 WorldPinCategory.DUNGEON -> TargetRed
                                 WorldPinCategory.DISTRICT -> Color(0xFFF2E3B6)
+                                WorldPinCategory.DEPOT -> Color(0xFF4FC3A1)
                             }
                             Surface(
                                 color = StoneSurface,
