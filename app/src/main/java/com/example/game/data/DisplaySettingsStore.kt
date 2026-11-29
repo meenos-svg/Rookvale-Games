@@ -41,8 +41,8 @@ class DisplaySettingsStore(
             showXpAndSkillGains = showXpAndSkillGains,
             hud = HudLayout(
                 vitalsStyle = VitalsStyle.entries.firstOrNull { it.name == prefs.getString(KEY_HUD_VITALS, null) } ?: VitalsStyle.ORB,
-                hotbarSize = prefs.getInt(KEY_HUD_HOTBAR_SIZE, 7).let { if (it in HudLayout.HOTBAR_SIZES) it else 7 },
-                offsets = HudLayout.decodeOffsets(prefs.getString(KEY_HUD_OFFSETS, null)),
+                hotbarSize = prefs.getInt(KEY_HUD_HOTBAR_SIZE, 5).let { if (it in HudLayout.HOTBAR_SIZES) it else 5 },
+                offsets = if (prefs.getInt(KEY_HUD_LAYOUT_VERSION, 1) == HudLayout.LAYOUT_VERSION) HudLayout.decodeOffsets(prefs.getString(KEY_HUD_OFFSETS, null)) else emptyMap(),
                 hidden = HudLayout.decodeHidden(prefs.getString(KEY_HUD_HIDDEN, null))
             )
         )
@@ -53,6 +53,7 @@ class DisplaySettingsStore(
             .putString(KEY_HUD_VITALS, hud.vitalsStyle.name)
             .putInt(KEY_HUD_HOTBAR_SIZE, hud.hotbarSize)
             .putString(KEY_HUD_OFFSETS, hud.encodeOffsets())
+            .putInt(KEY_HUD_LAYOUT_VERSION, HudLayout.LAYOUT_VERSION)
             .putString(KEY_HUD_HIDDEN, hud.encodeHidden())
             .apply()
     }
@@ -141,5 +142,6 @@ class DisplaySettingsStore(
         const val KEY_HUD_HOTBAR_SIZE = "hud_hotbar_size"
         const val KEY_HUD_OFFSETS = "hud_offsets"
         const val KEY_HUD_HIDDEN = "hud_hidden"
+        const val KEY_HUD_LAYOUT_VERSION = "hud_layout_version"
     }
 }

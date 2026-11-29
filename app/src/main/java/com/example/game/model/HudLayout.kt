@@ -22,7 +22,7 @@ enum class HudElement(val label: String, val hideable: Boolean) {
  */
 data class HudLayout(
     val vitalsStyle: VitalsStyle = VitalsStyle.ORB,
-    val hotbarSize: Int = 7,
+    val hotbarSize: Int = 5,
     val offsets: Map<HudElement, Pair<Float, Float>> = emptyMap(),
     val hidden: Set<HudElement> = emptySet()
 ) {
@@ -41,6 +41,8 @@ data class HudLayout(
     companion object {
         const val MAX_SHIFT = 1200f
         val HOTBAR_SIZES = listOf(5, 7, 9)
+        /** Bump when the default spots change so old offsets (relative to the old spots) are cleared once. */
+        const val LAYOUT_VERSION = 2
 
         fun decodeOffsets(raw: String?): Map<HudElement, Pair<Float, Float>> {
             if (raw.isNullOrBlank()) return emptyMap()

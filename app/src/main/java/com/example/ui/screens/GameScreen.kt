@@ -212,11 +212,11 @@ fun GameScreen(
             val hud = displaySettings.hud
             val hudIdle = state.activePanel == ActivePanel.NONE || hudEditMode
 
-            // TOP-LEFT: orb, minimap and name/stats bar are separate pieces, each movable on its own.
-            // Default spots line them up left to right.
+            // Default layout (each piece can still be moved): name/stats top-left with the tracker under it,
+            // minimap top-right beside the menu buttons with the battle list to its left, orb bottom-right.
             val orbShown = hud.vitalsStyle == VitalsStyle.ORB
-            val minimapStart = if (orbShown) 124.dp else 0.dp
-            val infoStart = minimapStart + if (state.showMinimap) 136.dp else 0.dp
+            val minimapEnd = RIGHT_RAIL_WIDTH + 6.dp
+            val battleEnd = minimapEnd + if (state.showMinimap) 134.dp else 0.dp
             @Composable
             fun topLeftPart(orb: Boolean, minimap: Boolean, info: Boolean) {
                 TopLeftHudCluster(
@@ -240,21 +240,23 @@ fun GameScreen(
                 )
             }
             if (orbShown) {
-                HudMovable(HudElement.ORB, Alignment.TopStart, hud, hudEditMode, onUpdateHudLayout) {
+                HudMovable(
+                    HudElement.ORB, Alignment.BottomEnd, hud, hudEditMode, onUpdateHudLayout,
+                    modifier = Modifier.padding(end = 16.dp)
+                ) {
                     topLeftPart(orb = true, minimap = false, info = false)
                 }
             }
             if (state.showMinimap) {
                 HudMovable(
-                    HudElement.MINIMAP, Alignment.TopStart, hud, hudEditMode, onUpdateHudLayout,
-                    modifier = Modifier.padding(start = minimapStart)
+                    HudElement.MINIMAP, Alignment.TopEnd, hud, hudEditMode, onUpdateHudLayout,
+                    modifier = Modifier.padding(end = minimapEnd)
                 ) {
                     topLeftPart(orb = false, minimap = true, info = false)
                 }
             }
             HudMovable(
-                HudElement.INFO, Alignment.TopStart, hud, hudEditMode, onUpdateHudLayout,
-                modifier = Modifier.padding(start = infoStart)
+                HudElement.INFO, Alignment.TopStart, hud, hudEditMode, onUpdateHudLayout
             ) {
                 topLeftPart(orb = false, minimap = false, info = true)
             }
@@ -262,8 +264,8 @@ fun GameScreen(
             // LEFT: adventure tracker (contract, today's hunt, bestiary, current walk)
             if (hudIdle) {
                 HudMovable(
-                    HudElement.TRACKER, Alignment.CenterStart, hud, hudEditMode, onUpdateHudLayout,
-                    modifier = Modifier.padding(top = 132.dp, bottom = 52.dp)
+                    HudElement.TRACKER, Alignment.TopStart, hud, hudEditMode, onUpdateHudLayout,
+                    modifier = Modifier.padding(top = 58.dp)
                 ) {
                     AdventureTrackerCard(state = state, onCancelWalk = onCancelWalk)
                 }
@@ -295,7 +297,7 @@ fun GameScreen(
             // TOP-RIGHT LIVE BATTLE LIST
             HudMovable(
                 HudElement.BATTLE, Alignment.TopEnd, hud, hudEditMode, onUpdateHudLayout,
-                modifier = Modifier.padding(end = RIGHT_RAIL_WIDTH + 6.dp)
+                modifier = Modifier.padding(end = battleEnd)
             ) {
                 TopRightUtilityAndBattleCluster(
                     state = state,
