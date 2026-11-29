@@ -1336,7 +1336,7 @@ object EntitySpriteAtlas {
                     "dragon_mail" -> 0xFF268F4A.toInt() to 0xFFE6B44C.toInt()
                     "brass_armor" -> 0xFFB8963E.toInt() to 0xFFE6C86E.toInt()
                     "mystic_robe" -> 0xFF3361BD.toInt() to 0xFF9AC5FF.toInt()
-                    else -> 0xFF7D502E.toInt() to 0xFFA67248.toInt()
+                    else -> biomeArmorIconColor(itemId)?.let { c -> c to 0xFFE6D8B8.toInt() } ?: (0xFF7D502E.toInt() to 0xFFA67248.toInt())
                 }
                 rect(buf, ITEM_S, 3, 3, 10, 11, col)
                 rect(buf, ITEM_S, 6, 3, 4, 3, 0xFF1A1715.toInt())
@@ -1409,6 +1409,13 @@ object EntitySpriteAtlas {
     }
 
     private fun biomeArmorIconColor(itemId: String): Int? = when {
+        itemId.startsWith("sovereign_") || itemId.startsWith("sunhawk_") -> 0xFFFFD66B.toInt()
+        itemId.startsWith("cinderweaver_") || itemId.startsWith("ashstrider_") -> 0xFFFF7A1F.toInt()
+        itemId.startsWith("frostweaver_") || itemId.startsWith("snowstalker_") -> 0xFF9FD8F5.toInt()
+        itemId.startsWith("sunweaver_") || itemId.startsWith("dunerunner_") -> 0xFFB07BFF.toInt()
+        itemId.startsWith("bogweaver_") || itemId.startsWith("marshstalker_") -> 0xFF5E8F5A.toInt()
+        itemId.startsWith("apprentice_") -> 0xFF5B6FC4.toInt()
+        itemId.startsWith("scout_") -> 0xFF8A5A33.toInt()
         itemId.startsWith("emberforged_") -> 0xFFFFC14D.toInt()
         itemId.startsWith("cinderite_") -> 0xFFFF7A1F.toInt()
         itemId.startsWith("rime_plate_") -> 0xFF9FD8F5.toInt()

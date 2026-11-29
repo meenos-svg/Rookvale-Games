@@ -447,12 +447,25 @@ data class PaperDollAppearance(
             }
         }
 
+        /** Tier colours for Mage robes and Paladin leathers, so each upgrade looks different. */
+        private fun vocationTierPalette(id: String): MaterialPalette? = when {
+            id.startsWith("sovereign_") || id.startsWith("sunhawk_") -> MaterialPalettes.EMBERFORGED
+            id.startsWith("cinderweaver_") || id.startsWith("ashstrider_") -> MaterialPalettes.CINDERITE
+            id.startsWith("frostweaver_") || id.startsWith("snowstalker_") -> MaterialPalettes.RIME_PLATE
+            id.startsWith("sunweaver_") || id.startsWith("dunerunner_") -> MaterialPalettes.VESPERITE
+            id.startsWith("bogweaver_") || id.startsWith("marshstalker_") -> MaterialPalettes.MIRE_WOVEN
+            id.startsWith("apprentice_") -> MaterialPalettes.MAGE_ROBE
+            id.startsWith("scout_") -> MaterialPalettes.LEATHER
+            else -> null
+        }
+
         private fun resolveArmor(
             armorId: String?,
             vocation: Vocation,
             tunicPalette: MaterialPalette
         ): Pair<ArmorVisualKind, MaterialPalette> {
             val id = armorId?.lowercase()?.trim().orEmpty()
+            vocationTierPalette(id)?.let { pal -> return (if (id.contains("robe")) ArmorVisualKind.ROBE else ArmorVisualKind.LEATHER) to pal }
             return when {
                 id.contains("emberforged") -> ArmorVisualKind.WYRMSCALE to MaterialPalettes.EMBERFORGED
                 id.contains("cinderite") || id.contains("warplate") -> ArmorVisualKind.WYRMSCALE to MaterialPalettes.CINDERITE
@@ -481,6 +494,7 @@ data class PaperDollAppearance(
 
         private fun resolveHelmet(helmetId: String?, vocation: Vocation): Pair<HelmetVisualKind, MaterialPalette> {
             val id = helmetId?.lowercase()?.trim().orEmpty()
+            vocationTierPalette(id)?.let { pal -> return (if (id.contains("hood")) HelmetVisualKind.MAGE_HOOD else HelmetVisualKind.LEATHER_CAP) to pal }
             biomeArmorPalette(id)?.let { pal ->
                 return (if (id.contains("hood")) HelmetVisualKind.MAGE_HOOD else HelmetVisualKind.VIKING_HELM) to pal
             }
@@ -508,6 +522,7 @@ data class PaperDollAppearance(
 
         private fun resolveBoots(bootsId: String?, armorKind: ArmorVisualKind): Pair<BootsVisualKind, MaterialPalette> {
             val id = bootsId?.lowercase()?.trim().orEmpty()
+            vocationTierPalette(id)?.let { pal -> return (if (id.contains("slippers")) BootsVisualKind.DEFAULT else BootsVisualKind.TRAVELER) to pal }
             biomeArmorPalette(id)?.let { pal ->
                 return (if (id.contains("waders")) BootsVisualKind.TRAVELER else BootsVisualKind.PLATE) to pal
             }
@@ -521,7 +536,7 @@ data class PaperDollAppearance(
             }
         }
 
-        private fun materialPaletteForId(id: String, category: ItemCategory?): MaterialPalette = when {
+        private fun materialPaletteForId(id: String, category: ItemCategory?): MaterialPalette = vocationTierPalette(id) ?: when {
             id.contains("emberforged") -> MaterialPalettes.EMBERFORGED
             id.contains("cinderite") -> MaterialPalettes.CINDERITE
             id.contains("rime_plate") || id.contains("frostpeak") || id.contains("glacier") -> MaterialPalettes.RIME_PLATE
