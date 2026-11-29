@@ -57,7 +57,13 @@ private val BranchColors = listOf(Color(0xFF6FA8FF), Color(0xFFFF7A4D), Color(0x
 
 /** Skills panel with two tabs: the classic skill levels and the vocation's talent tree. */
 @Composable
-fun SkillsAndTalentsContent(state: GameWorldState, skills: @Composable () -> Unit, onAction: (String) -> Unit) {
+fun SkillsAndTalentsContent(
+    state: GameWorldState,
+    skills: @Composable () -> Unit,
+    onAction: (String) -> Unit,
+    leaderboard: com.example.game.cloud.LeaderboardUiState = com.example.game.cloud.LeaderboardUiState(),
+    onLoadLeaderboard: (String) -> Unit = {}
+) {
     var tab by remember { mutableIntStateOf(0) }
     val available = TalentTrees.pointsAvailable(state.level, state.vocation, state.npcProgress)
     val claimable = Achievements.claimable(state).size + com.example.game.engine.DailyTasks.claimableCount(state, System.currentTimeMillis())
@@ -81,7 +87,7 @@ fun SkillsAndTalentsContent(state: GameWorldState, skills: @Composable () -> Uni
             when (tab) {
                 0 -> skills()
                 1 -> TalentTreeContent(state, onAction)
-                else -> AchievementsContent(state, onAction)
+                else -> AchievementsContent(state, onAction, leaderboard, onLoadLeaderboard)
             }
         }
     }
@@ -250,10 +256,16 @@ private fun TalentNode(state: GameWorldState, branch: TalentBranch, talent: Tale
 
 
 @Composable
-fun AchievementsContent(state: GameWorldState, onAction: (String) -> Unit) {
+fun AchievementsContent(
+    state: GameWorldState,
+    onAction: (String) -> Unit,
+    leaderboard: com.example.game.cloud.LeaderboardUiState = com.example.game.cloud.LeaderboardUiState(),
+    onLoadLeaderboard: (String) -> Unit = {}
+) {
     val all = Achievements.all
     LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("achievements")) {
         item { DailyTasksCard(state, onAction) }
+        item { LeaderboardCard(state, leaderboard, onLoadLeaderboard) }
         item {
             Text("FEATS • ${Achievements.claimedCount(state)}/${all.size} claimed", color = TorchGold, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(4.dp))
@@ -333,6 +345,49 @@ private fun DailyTasksCard(state: GameWorldState, onAction: (String) -> Unit) {
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                             modifier = Modifier.testTag("daily_claim_${t.index}")
                         ) { Text("Claim", fontWeight = FontWeight.Bold) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun LeaderboardCard(state: GameWorldState, lb: com.example.game.cloud.LeaderboardUiState, onLoad: (String) -> Unit) {
+    val kinds = listOf("level" to "Level", "feats" to "Feats", "bosses" to "Bosses")
+    var kind by remember { mutableStateOf("level") }
+    androidx.compose.runtime.LaunchedEffect(kind) { if (lb.boards[kind] == null) onLoad(kind) }
+    Surface(color = StoneSurface, shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, TorchGold.copy(alpha = 0.6f)), modifier = Modifier.fillMaxWidth().testTag("leaderboard")) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("LEADERBOARDS", color = TorchGold, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Text("↻", color = TorchGold, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { onLoad(kind) }.padding(horizontal = 6.dp))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                kinds.forEach { (k, label) ->
+                    val sel = k == kind
+                    Text(
+                        label, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                        color = if (sel) ObsidianVoid else ParchmentLight,
+                        modifier = Modifier.background(if (sel) TorchGold else StoneElevated, RoundedCornerShape(12.dp))
+                            .clickable { kind = k }.padding(horizontal = 12.dp, vertical = 4.dp).testTag("leaderboard_$k")
+                    )
+                }
+            }
+            val rows = lb.boards[kind]
+            when {
+                lb.notSetUp -> Text("Leaderboards need a one-time server update. Ask the game owner.", color = ParchmentMuted, style = MaterialTheme.typography.labelSmall)
+                rows == null && lb.loading -> Text("Loading…", color = ParchmentMuted, style = MaterialTheme.typography.labelSmall)
+                rows == null && lb.offline -> Text("Can't reach the server right now. Tap ↻ to retry.", color = ParchmentMuted, style = MaterialTheme.typography.labelSmall)
+                rows.isNullOrEmpty() -> Text("No heroes ranked yet.", color = ParchmentMuted, style = MaterialTheme.typography.labelSmall)
+                else -> rows.take(50).forEach { r ->
+                    val me = r.name.equals(state.playerName, ignoreCase = true)
+                    Row(Modifier.fillMaxWidth().background(if (me) TorchGold.copy(alpha = 0.14f) else Color.Transparent)) {
+                        Text("#${r.rank}", Modifier.width(38.dp), color = if (r.rank <= 3) TorchGold else ParchmentMuted, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text(r.name, Modifier.weight(1f), color = if (me) TorchGold else ParchmentLight, fontSize = 12.sp, maxLines = 1)
+                        Text(r.vocation.lowercase().replaceFirstChar { it.uppercase() }, Modifier.width(72.dp), color = ParchmentMuted, fontSize = 11.sp)
+                        Text(if (kind == "level") "Lv ${r.level}" else "${r.score}", Modifier.width(52.dp), color = ParchmentLight, fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.End)
                     }
                 }
             }

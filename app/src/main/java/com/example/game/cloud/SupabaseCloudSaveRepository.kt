@@ -35,6 +35,18 @@ import java.util.concurrent.TimeUnit
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
+/** One row of a leaderboard (from the `rv_leaderboard` Supabase function). */
+data class LeaderboardRow(val rank: Int, val name: String, val vocation: String, val level: Int, val score: Long)
+
+/** Leaderboard screen state: rows per board kind, or why they're missing. */
+data class LeaderboardUiState(
+    val boards: Map<String, List<LeaderboardRow>> = emptyMap(),
+    val loading: Boolean = false,
+    /** True when the server doesn't have rv_leaderboard yet (the SQL hasn't been run). */
+    val notSetUp: Boolean = false,
+    val offline: Boolean = false
+)
+
 data class CloudSession(
     val playerId: String,
     val characterName: String,
@@ -1240,6 +1252,42 @@ class SupabaseCloudSaveRepository(
                 out
             }
         }.getOrDefault(emptyList())
+    }
+
+    /** Result of a leaderboard fetch: rows, or a reason. */
+    sealed class LeaderboardResult {
+        data class Rows(val rows: List<LeaderboardRow>) : LeaderboardResult()
+        data object NotSetUp : LeaderboardResult()
+        data object Offline : LeaderboardResult()
+    }
+
+    /** Calls `rv_leaderboard(kind, limit)`; kind is "level", "feats" or "bosses". */
+    suspend fun fetchLeaderboard(kind: String, limit: Int = 50): LeaderboardResult = withContext(Dispatchers.IO) {
+        val url = MultiplayerConfig.restRpcUrl("rv_leaderboard", urlProvider(), anonKeyProvider())
+            ?: return@withContext LeaderboardResult.Offline
+        val body = JSONObject().put("p_kind", kind).put("p_limit", limit.coerceIn(1, 100))
+        val req = baseRequestBuilder(url).post(body.toString().toRequestBody(JSON_MEDIA_TYPE)).build()
+        runCatching {
+            httpClient.newCall(req).execute().use { resp ->
+                if (resp.code == 404) return@withContext LeaderboardResult.NotSetUp
+                if (!resp.isSuccessful) {
+                    val text = resp.body?.string().orEmpty()
+                    return@withContext if (text.contains("rv_leaderboard") || text.contains("PGRST202")) LeaderboardResult.NotSetUp else LeaderboardResult.Offline
+                }
+                val arr = JSONArray(resp.body?.string().orEmpty())
+                val rows = (0 until arr.length()).mapNotNull { i ->
+                    val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                    LeaderboardRow(
+                        rank = o.optInt("rank", i + 1),
+                        name = MultiplayerSanitizer.sanitizeName(o.optString("character_name", "")),
+                        vocation = o.optString("vocation", "ADVENTURER"),
+                        level = o.optInt("level", 1),
+                        score = o.optLong("score", 0L)
+                    )
+                }
+                LeaderboardResult.Rows(rows)
+            }
+        }.getOrElse { LeaderboardResult.Offline }
     }
 
     private fun baseRequestBuilder(url: String): Request.Builder {

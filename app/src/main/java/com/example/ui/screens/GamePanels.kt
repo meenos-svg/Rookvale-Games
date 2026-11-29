@@ -125,6 +125,8 @@ fun SlideUpGamePanel(
     onDepositGold: (Int) -> Unit = {},
     onDepositAllGold: () -> Unit = {},
     onDepositAllMaterials: () -> Unit = {},
+    leaderboard: com.example.game.cloud.LeaderboardUiState = com.example.game.cloud.LeaderboardUiState(),
+    onLoadLeaderboard: (String) -> Unit = {},
     onWithdrawGold: (Long) -> Unit = {},
     onWithdrawAllGold: () -> Unit = {},
     onBuyItem: (String, Int) -> Unit,
@@ -254,7 +256,7 @@ fun SlideUpGamePanel(
                         onBindRune = onBindRune,
                         onInspectItem = { inspectedItem = it }
                     )
-                    ActivePanel.SKILLS -> SkillsAndTalentsContent(state = state, skills = { SkillsPanelContent(state, onNpcAction) }, onAction = onNpcAction)
+                    ActivePanel.SKILLS -> SkillsAndTalentsContent(state = state, skills = { SkillsPanelContent(state, onNpcAction) }, onAction = onNpcAction, leaderboard = leaderboard, onLoadLeaderboard = onLoadLeaderboard)
                     ActivePanel.DEPOT -> DepotPanelContent(
                         state = state,
                         onDepositItem = onDepositItem,

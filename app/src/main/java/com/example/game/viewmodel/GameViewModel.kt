@@ -116,6 +116,24 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val _adminAuditState = MutableStateFlow(AdminAuditUiState())
     val adminAuditState: StateFlow<AdminAuditUiState> = _adminAuditState.asStateFlow()
 
+    private val _leaderboard = MutableStateFlow(com.example.game.cloud.LeaderboardUiState())
+    val leaderboard: StateFlow<com.example.game.cloud.LeaderboardUiState> = _leaderboard.asStateFlow()
+
+    /** Loads one leaderboard ("level", "feats" or "bosses") from Supabase. */
+    fun loadLeaderboard(kind: String) {
+        _leaderboard.update { it.copy(loading = true) }
+        viewModelScope.launch {
+            when (val r = cloudRepository.fetchLeaderboard(kind)) {
+                is com.example.game.cloud.SupabaseCloudSaveRepository.LeaderboardResult.Rows ->
+                    _leaderboard.update { it.copy(boards = it.boards + (kind to r.rows), loading = false, notSetUp = false, offline = false) }
+                com.example.game.cloud.SupabaseCloudSaveRepository.LeaderboardResult.NotSetUp ->
+                    _leaderboard.update { it.copy(loading = false, notSetUp = true) }
+                com.example.game.cloud.SupabaseCloudSaveRepository.LeaderboardResult.Offline ->
+                    _leaderboard.update { it.copy(loading = false, offline = true) }
+            }
+        }
+    }
+
     private val _tradeSession = MutableStateFlow<PlayerTradeSession?>(null)
     val tradeSession: StateFlow<PlayerTradeSession?> = _tradeSession.asStateFlow()
 
