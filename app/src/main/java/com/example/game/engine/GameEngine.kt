@@ -2282,7 +2282,7 @@ object GameEngine {
             val afterBaitStep = if (consumedWorm) removeItemPublic(next.backpack, tier.baitId, 1) else next.backpack
             val updatedBackpack = addItemPublic(afterBaitStep, tier.fishId, 1)
             val remainingWorms = updatedBackpack.filter { it.itemId == tier.baitId }.sumOf { it.count }
-            next = next.copy(backpack = updatedBackpack)
+            next = DailyTasks.onFishCaught(next.copy(backpack = updatedBackpack))
                 .addFloatingInternal(state.floor, waterX.toFloat(), waterY.toFloat(), "+1 ${fishDef.name}!", FloatingTextKind.HEAL, nowMs)
             next = if (consumedWorm) {
                 next.addLogInternal(

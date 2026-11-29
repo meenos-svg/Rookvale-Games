@@ -60,7 +60,7 @@ private val BranchColors = listOf(Color(0xFF6FA8FF), Color(0xFFFF7A4D), Color(0x
 fun SkillsAndTalentsContent(state: GameWorldState, skills: @Composable () -> Unit, onAction: (String) -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
     val available = TalentTrees.pointsAvailable(state.level, state.vocation, state.npcProgress)
-    val claimable = Achievements.claimable(state).size
+    val claimable = Achievements.claimable(state).size + com.example.game.engine.DailyTasks.claimableCount(state, System.currentTimeMillis())
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("Skills", if (available > 0) "Talents ($available)" else "Talents", if (claimable > 0) "Feats ($claimable)" else "Feats").forEachIndexed { i, label ->
@@ -253,6 +253,7 @@ private fun TalentNode(state: GameWorldState, branch: TalentBranch, talent: Tale
 fun AchievementsContent(state: GameWorldState, onAction: (String) -> Unit) {
     val all = Achievements.all
     LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("achievements")) {
+        item { DailyTasksCard(state, onAction) }
         item {
             Text("FEATS • ${Achievements.claimedCount(state)}/${all.size} claimed", color = TorchGold, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(4.dp))
@@ -293,6 +294,45 @@ fun AchievementsContent(state: GameWorldState, onAction: (String) -> Unit) {
                                 modifier = Modifier.testTag("ach_claim_${a.id}")
                             ) { Text("Claim", fontWeight = FontWeight.Bold) }
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun DailyTasksCard(state: GameWorldState, onAction: (String) -> Unit) {
+    val daily = com.example.game.engine.DailyTasks
+    val now = System.currentTimeMillis()
+    val tasks = daily.tasksFor(daily.day(now))
+    val hoursLeft = com.example.game.engine.TownCrier.hoursUntilTomorrow(now)
+    Surface(color = StoneSurface, shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, TorchGold.copy(alpha = 0.6f)), modifier = Modifier.fillMaxWidth().testTag("daily_tasks")) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("TODAY'S TASKS • new in ${hoursLeft}h", color = TorchGold, fontWeight = FontWeight.ExtraBold)
+            Text("Each pays ${daily.goldFor(state.level)} gp + ${daily.xpFor(state.level)} XP. Finish all three for a bonus.", color = ParchmentMuted, style = MaterialTheme.typography.labelSmall)
+            tasks.forEach { t ->
+                val prog = daily.progress(state, t, now)
+                val claimed = daily.isClaimed(state, t, now)
+                val done = prog >= t.goal
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text((if (claimed) "✓ " else "") + t.text, color = if (claimed) ParchmentMuted else ParchmentLight, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Box(Modifier.fillMaxWidth().height(5.dp).background(ObsidianVoid, RoundedCornerShape(3.dp))) {
+                            Box(Modifier.fillMaxWidth(prog.toFloat() / t.goal).height(5.dp).background(if (done) ExpEmerald else TorchGold.copy(alpha = 0.7f), RoundedCornerShape(3.dp)))
+                        }
+                        Text("$prog/${t.goal}", color = ParchmentMuted, style = MaterialTheme.typography.labelSmall)
+                    }
+                    if (done && !claimed) {
+                        Spacer(Modifier.width(6.dp))
+                        OutlinedButton(
+                            onClick = { onAction("daily_claim:${t.index}") },
+                            colors = ButtonDefaults.outlinedButtonColors(containerColor = ExpEmerald.copy(alpha = 0.25f), contentColor = ParchmentLight),
+                            border = BorderStroke(1.dp, ExpEmerald),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier.testTag("daily_claim_${t.index}")
+                        ) { Text("Claim", fontWeight = FontWeight.Bold) }
                     }
                 }
             }
