@@ -1290,7 +1290,7 @@ object GameEngine {
                 val wandCost = s.effectiveManaCost(weapon.manaCost)
                 if (s.mp >= wandCost) {
                     val magicMult = s.magicSkillMultiplier()
-                    val basePower = weapon.attack + accessoryAtk + s.level * 0.65
+                    val basePower = s.equipment.upgradedAttack(weapon) + accessoryAtk + s.level * 0.65
                     val crit = rollTalentCrit(s)
                     val rawDmg = (basePower * magicMult * Random.nextDouble(0.85, 1.18) * skillPenaltyMult * offVocationMult *
                         talentDamageMult(s, TalentEffect.MAGIC_DMG_PCT) * (if (crit) TALENT_CRIT_MULT else 1.0))
@@ -1349,7 +1349,7 @@ object GameEngine {
                 s = s.addProjectileInternal(s.floor, s.playerX.toFloat(), s.playerY.toFloat(), target.x.toFloat(), target.y.toFloat(), projKind, nowMs)
                 if (Random.nextDouble() <= hitChance) {
                     val distMult = s.attackSkillMultiplier(s.skills.distance.level)
-                    val basePower = weapon.attack + ammoAtkBonus + accessoryAtk + s.level * 0.60
+                    val basePower = s.equipment.upgradedAttack(weapon) + ammoAtkBonus + accessoryAtk + s.level * 0.60
                     val crit = rollTalentCrit(s)
                     val rawDmg = (basePower * distMult * Random.nextDouble(0.80, 1.20) * skillPenaltyMult * offVocationMult *
                         talentDamageMult(s, TalentEffect.DISTANCE_DMG_PCT) * (if (crit) TALENT_CRIT_MULT else 1.0))
@@ -1366,7 +1366,7 @@ object GameEngine {
                 }
             }
             else -> {
-                val baseAtk = (weapon?.attack ?: 6) + accessoryAtk
+                val baseAtk = (weapon?.let { s.equipment.upgradedAttack(it) } ?: 6) + accessoryAtk
                 val meleeSkillType = PlayerSkills.meleeSkillTypeForWeapon(weapon?.id)
                 s = advanceSkillPublic(s, meleeSkillType, 3.2, nowMs)
                 val activeLevel = s.skills.levelFor(meleeSkillType)

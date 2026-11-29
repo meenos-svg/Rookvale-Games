@@ -604,8 +604,22 @@ data class EquippedGear(
     val ringId: String? = null,
     val legsId: String? = null,
     val bootsId: String? = null,
-    val ammoId: String? = null
+    val ammoId: String? = null,
+    /** Upgrade level (+1..+5) per item id. Kept when the item is taken off, so it applies again when worn. */
+    val upgrades: Map<String, Int> = emptyMap()
 ) {
+    fun upgradeOf(itemId: String?): Int = itemId?.let { upgrades[it] } ?: 0
+
+    /** A stat with this item's upgrade applied: +8% per level, at least +1 per level. */
+    fun upgradedStat(itemId: String, base: Int): Int {
+        val lv = upgradeOf(itemId)
+        if (lv <= 0 || base <= 0) return base
+        return base + maxOf(lv, kotlin.math.round(base * 0.08 * lv).toInt())
+    }
+
+    /** The weapon's attack including its upgrade. */
+    fun upgradedAttack(weapon: ItemDefinition): Int = upgradedStat(weapon.id, weapon.attack)
+
     fun getSlot(slot: EquipmentSlot): String? = when (slot) {
         EquipmentSlot.HELMET -> helmetId
         EquipmentSlot.AMULET -> amuletId
@@ -634,11 +648,11 @@ data class EquippedGear(
     fun nonAmmoIds(): List<String> = listOfNotNull(helmetId, amuletId, armorId, weaponId, shieldId, ringId, legsId, bootsId)
     fun getAllEquippedIds(): List<String> = listOfNotNull(helmetId, amuletId, armorId, weaponId, shieldId, ringId, legsId, bootsId, ammoId)
 
-    fun totalArmor(): Int = nonAmmoIds().sumOf { ItemCatalog.get(it).armor }
-    fun totalDefense(): Int = nonAmmoIds().sumOf { ItemCatalog.get(it).defense }
+    fun totalArmor(): Int = nonAmmoIds().sumOf { upgradedStat(it, ItemCatalog.get(it).armor) }
+    fun totalDefense(): Int = nonAmmoIds().sumOf { upgradedStat(it, ItemCatalog.get(it).defense) }
     fun shieldDefense(): Int {
         if (weaponDef()?.isTwoHanded == true) return 0
-        return shieldId?.let { ItemCatalog.get(it).defense } ?: 0
+        return shieldId?.let { upgradedStat(it, ItemCatalog.get(it).defense) } ?: 0
     }
     fun weaponDef(): ItemDefinition? = weaponId?.let { ItemCatalog.get(it) }
     fun shieldDef(): ItemDefinition? = shieldId?.let { ItemCatalog.get(it) }
