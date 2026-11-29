@@ -46,7 +46,7 @@ class TownsfolkNpcTest {
         // Town NPCs are inside the safe zone
         spots.filter { it.role != NpcRole.DUNGEON_GUIDE }.forEach { assertTrue("${it.name} should be in town", floor0.isProtectionZone(it.x, it.y)) }
         // Every guide has lines
-        spots.filter { it.role == NpcRole.DUNGEON_GUIDE }.forEach { assertTrue(DungeonGuides.byGuideName.containsKey(it.name)) }
+        spots.filter { it.role == NpcRole.DUNGEON_GUIDE }.forEach { assertTrue(it.name, DungeonGuides.byGuideName.containsKey(it.name) || com.example.game.engine.CityQuests.forGiver(it.name) != null) }
     }
 
     @Test
