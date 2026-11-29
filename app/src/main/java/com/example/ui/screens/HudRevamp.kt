@@ -328,7 +328,7 @@ fun VitalsOrb(
     modifier: Modifier = Modifier
 ) {
     val hpFrac = if (state.isInvulnerable) 1f else (state.hp.toFloat() / state.effectiveMaxHp().coerceAtLeast(1)).coerceIn(0f, 1f)
-    val mpFrac = (state.mp.toFloat() / state.maxMp.coerceAtLeast(1)).coerceIn(0f, 1f)
+    val mpFrac = (state.mp.toFloat() / state.effectiveMaxMp().coerceAtLeast(1)).coerceIn(0f, 1f)
     val xpFrac = state.levelProgressFraction().coerceIn(0f, 1f)
     val healthTop = if (state.isInvulnerable) Color(0xFFFFE08A) else Color(0xFFF05A46)
     val healthBottom = if (state.isInvulnerable) Color(0xFFB8861E) else Color(0xFF8C0A0E)

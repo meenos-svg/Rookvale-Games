@@ -375,7 +375,7 @@ object EquipmentProcEngine {
         val bonusNote = when (proc.bonusEffect) {
             ProcBonusEffect.MANA_SIPHON -> {
                 val restoreMp = (10 + candidates.size * 3).coerceAtMost(28)
-                val newMp = (s.mp + restoreMp).coerceAtMost(s.maxMp)
+                val newMp = (s.mp + restoreMp).coerceAtMost(s.effectiveMaxMp())
                 val gained = (newMp - s.mp).coerceAtLeast(0)
                 if (gained > 0) {
                     s = s.copy(mp = newMp)

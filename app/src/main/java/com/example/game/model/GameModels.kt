@@ -527,6 +527,8 @@ data class ItemDefinition(
     val procPowerBonusPct: Int = 0,
     val procExtraTargets: Int = 0,
     val bonusMaxHp: Int = 0,
+    /** Extra max mana while worn (mage robes). */
+    val bonusMaxMp: Int = 0,
     val adminOnly: Boolean = false,
     val description: String = ""
 ) {
@@ -636,6 +638,7 @@ data class EquippedGear(
     fun totalProcPowerBonusPct(): Int = nonAmmoIds().sumOf { ItemCatalog.get(it).procPowerBonusPct }
     fun totalProcExtraTargets(): Int = nonAmmoIds().sumOf { ItemCatalog.get(it).procExtraTargets }
     fun totalBonusMaxHp(): Int = nonAmmoIds().sumOf { ItemCatalog.get(it).bonusMaxHp }
+    fun totalBonusMaxMp(): Int = nonAmmoIds().sumOf { ItemCatalog.get(it).bonusMaxMp }
     fun totalPoisonResistPercent(): Int =
         nonAmmoIds().sumOf { ItemCatalog.get(it).poisonResistPercent }.coerceIn(0, 75)
     fun totalAccessoryAttackBonus(): Int =
@@ -1967,6 +1970,9 @@ data class GameWorldState(
         val pct = talentBonus(TalentEffect.HP_PCT)
         return if (pct <= 0.0) base else (base * (1.0 + pct / 100.0)).toInt()
     }
+
+    /** Max mana including gear bonuses (mage robes). */
+    fun effectiveMaxMp(): Int = maxMp + equipment.totalBonusMaxMp()
 
     /** Gear armor plus armor from talents. */
     fun effectiveArmor(): Int = equipment.totalArmor() + talentBonus(TalentEffect.ARMOR).toInt()

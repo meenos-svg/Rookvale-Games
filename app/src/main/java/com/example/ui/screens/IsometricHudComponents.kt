@@ -674,7 +674,7 @@ private fun CharacterVitalsHudCard(
         hp = state.hp,
         effMaxHp = state.effectiveMaxHp(),
         mp = state.mp,
-        maxMp = state.maxMp,
+        maxMp = state.effectiveMaxMp(),
         gold = state.gold,
         remainingCap = state.remainingCapOz(),
         soul = state.soul,
