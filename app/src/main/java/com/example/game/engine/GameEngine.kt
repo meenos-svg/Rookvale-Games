@@ -1121,7 +1121,7 @@ object GameEngine {
         return state.copy(
             vocation = chosen,
             hp = state.effectiveMaxHp(),
-            mp = state.maxMp,
+            mp = state.effectiveMaxMp(),
             maxCapOz = newMaxCap,
             poisonTicks = 0,
             fireTicks = 0,
@@ -1173,7 +1173,7 @@ object GameEngine {
         // 1. Temple Protection Zone passive healing & status cure
         if (inPz) {
             val healedHp = (s.hp + 15).coerceAtMost(s.effectiveMaxHp())
-            val healedMp = (s.mp + 15).coerceAtMost(s.maxMp)
+            val healedMp = (s.mp + 15).coerceAtMost(s.effectiveMaxMp())
             val cured = s.poisonTicks > 0 || s.fireTicks > 0
             s = s.copy(hp = healedHp, mp = healedMp, poisonTicks = 0, fireTicks = 0)
             if (cured) {
@@ -1183,7 +1183,7 @@ object GameEngine {
         } else if (s.tickCount % 3L == 0L && s.poisonTicks == 0 && s.fireTicks == 0) {
             s = s.copy(
                 hp = (s.hp + 2).coerceAtMost(s.effectiveMaxHp()),
-                mp = (s.mp + 3).coerceAtMost(s.maxMp),
+                mp = (s.mp + 3).coerceAtMost(s.effectiveMaxMp()),
                 soul = (s.soul + 1).coerceAtMost(s.maxSoul)
             )
         }
@@ -1903,7 +1903,7 @@ object GameEngine {
         if (!state.hasItem("mana_potion")) return state.addLogInternal("Out of Mana Potions! Buy more from Alaric.")
         val def = ItemCatalog.get("mana_potion")
         val gain = def.restoreAmount + Random.nextInt(-8, 13)
-        val newMp = (state.mp + gain).coerceAtMost(state.maxMp)
+        val newMp = (state.mp + gain).coerceAtMost(state.effectiveMaxMp())
         val actual = newMp - state.mp
         return state.copy(
             mp = newMp,
@@ -3440,7 +3440,7 @@ object GameEngine {
             }
             ItemCategory.FOOD -> {
                 val newHp = (state.hp + def.restoreAmount).coerceAtMost(state.effectiveMaxHp())
-                val newMp = (state.mp + def.restoreAmount / 2).coerceAtMost(state.maxMp)
+                val newMp = (state.mp + def.restoreAmount / 2).coerceAtMost(state.effectiveMaxMp())
                 val healed = newHp - state.hp
                 val healedMp = newMp - state.mp
                 val healLabel = if (healedMp > 0) "+$healed HP / +$healedMp MP" else "+$healed HP"
@@ -4438,7 +4438,7 @@ object GameEngine {
     }
 
     private fun blessAtTemple(state: GameWorldState, nowMs: Long): GameWorldState {
-        return state.copy(hp = state.effectiveMaxHp(), mp = state.maxMp, poisonTicks = 0, fireTicks = 0)
+        return state.copy(hp = state.effectiveMaxHp(), mp = state.effectiveMaxMp(), poisonTicks = 0, fireTicks = 0)
             .addFloatingInternal(state.floor, state.playerX.toFloat(), state.playerY.toFloat(), "BLESSED!", FloatingTextKind.HEAL, nowMs)
             .queuePlayerFx("BLESSED!", FloatingTextKind.HEAL, PlayerActionState.HEALING)
             .addLogInternal("Brother Alden: 'May the light of Rookvale restore your body and spirit.'")

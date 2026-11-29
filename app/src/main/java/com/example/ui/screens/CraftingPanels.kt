@@ -428,7 +428,7 @@ fun RunecraftingTableContent(
                 modifier = Modifier.testTag("runecraft_magic_level")
             )
             Text(
-                text = "MP ${state.mp}/${state.maxMp}",
+                text = "MP ${state.mp}/${state.effectiveMaxMp()}",
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = ManaSapphire
             )

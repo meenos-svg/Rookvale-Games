@@ -279,7 +279,8 @@ class FrontierCitiesAndDungeonsTest {
     fun helmetsLegsAndBootsProgressThroughEveryBiomeTier() {
         val recipes = RecipeCatalog.forgingRecipes
         for (cat in listOf(com.example.game.model.ItemCategory.HELMET, com.example.game.model.ItemCategory.LEGS, com.example.game.model.ItemCategory.BOOTS)) {
-            val pieces = ItemCatalog.all.values.filter { it.category == cat && !it.adminOnly }
+            // The Shielding (plate) line; Mage robes and Paladin leathers are checked in VocationArmorTest
+            val pieces = ItemCatalog.all.values.filter { it.category == cat && !it.adminOnly && it.preferredVocation == null }
             for (lvl in listOf(20, 28, 36, 45, 60)) {
                 val p = pieces.singleOrNull { it.requiredLevel == lvl }
                 assertTrue("$cat missing a Lv $lvl piece", p != null)
