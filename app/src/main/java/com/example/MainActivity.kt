@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
                 val displaySettings by gameViewModel.displaySettings.collectAsStateWithLifecycle()
                 val adminAuditState by gameViewModel.adminAuditState.collectAsStateWithLifecycle()
                 val tradeSession by gameViewModel.tradeSession.collectAsStateWithLifecycle()
+                val leaderboard by gameViewModel.leaderboard.collectAsStateWithLifecycle()
 
                 when (screen) {
                     AppScreen.TITLE_AND_CREATE -> {
@@ -153,6 +154,8 @@ class MainActivity : ComponentActivity() {
                             onSelectAdminAuditFilter = gameViewModel::onSelectAdminAuditFilter,
                             onRefreshAdminAuditLog = gameViewModel::onRefreshAdminAuditLog,
                             tradeSession = tradeSession,
+                            leaderboard = leaderboard,
+                            onLoadLeaderboard = gameViewModel::loadLeaderboard,
                             onDismissInspectedPlayer = gameViewModel::dismissInspectedPlayer,
                             onRequestTrade = gameViewModel::requestTradeWithPlayer,
                             onAcceptTrade = gameViewModel::acceptTradeInvite,
