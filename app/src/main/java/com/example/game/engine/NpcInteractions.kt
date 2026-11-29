@@ -249,7 +249,10 @@ object NpcInteractions {
             s = s.addLogInternal("Bestiary: ${m.type.displayName} entry complete! Visit Sage Ilsa at the Academy.")
         }
 
-        s = CityQuests.onKill(s, m.type)
+        // Quest kills and achievement notices build on the bestiary progress above
+        s = CityQuests.onKill(s.copy(npcProgress = progress), m.type)
+        s = Achievements.announceNew(s)
+        progress = s.npcProgress
         val contract = activeContract(s)
         if (contract != null && contract.target == m.type) {
             val k = huntKills(s)
@@ -272,6 +275,7 @@ object NpcInteractions {
         LootCollection.handleAction(state, cmd, arg, nowMs)?.let { return it }
         TalentEngine.handleAction(state, cmd, arg)?.let { return it }
         TempleBlessing.handleAction(state, cmd)?.let { return it }
+        Achievements.handleAction(state, cmd, arg)?.let { return it }
         return when (cmd) {
             "hunt_accept" -> acceptContract(state, arg)
             "hunt_abandon" -> abandonContract(state)
