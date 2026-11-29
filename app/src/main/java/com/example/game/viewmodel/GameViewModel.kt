@@ -137,6 +137,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val _tradeSession = MutableStateFlow<PlayerTradeSession?>(null)
     val tradeSession: StateFlow<PlayerTradeSession?> = _tradeSession.asStateFlow()
 
+    private val _party = MutableStateFlow(com.example.game.multiplayer.PartyState())
+    val party: StateFlow<com.example.game.multiplayer.PartyState> = _party.asStateFlow()
+
     private var activeCloudSession: CloudSession? = null
     private val persistMutex = Mutex()
     private val cloudSaveController = EventDrivenCloudSaveController(
@@ -312,6 +315,21 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     GameEngine.applyRemoteLootClaim(prev, claimEvent)
                 }
             }
+        }
+
+        // Party invites, rosters and leaves
+        viewModelScope.launch {
+            multiplayerManager.partySignalEvents.collect { signal ->
+                if (_screen.value != AppScreen.PLAYING) return@collect
+                val w = _world.value
+                applyPartyResult(
+                    com.example.game.multiplayer.PartyCoordinator.onSignal(_party.value, w.saveId, w.playerName, signal, SystemClock.uptimeMillis())
+                )
+            }
+        }
+        // How many party members are close enough to share kills (party XP bonus)
+        viewModelScope.launch {
+            multiplayerState.collect { mp -> refreshPartyNearby(mp) }
         }
 
         // Apply incoming real-time player-to-player trade protocol signals
@@ -1518,6 +1536,57 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             nowMs = now
         )
         applyTradeTransition(res)
+    }
+
+    fun invitePlayerToParty(peer: RemotePlayerState) {
+        if (multiplayerState.value.status != ConnectionStatus.ONLINE) {
+            _world.update { it.copy(statusLog = (it.statusLog + "Connect online to form a party.").takeLast(6)) }
+            return
+        }
+        val w = _world.value
+        applyPartyResult(com.example.game.multiplayer.PartyCoordinator.invite(_party.value, w.saveId, w.playerName, peer.playerId, peer.name))
+    }
+
+    fun acceptPartyInvite() {
+        val w = _world.value
+        applyPartyResult(com.example.game.multiplayer.PartyCoordinator.accept(_party.value, w.saveId, w.playerName, SystemClock.uptimeMillis()))
+    }
+
+    fun declinePartyInvite() {
+        val w = _world.value
+        applyPartyResult(com.example.game.multiplayer.PartyCoordinator.decline(_party.value, w.saveId, w.playerName))
+    }
+
+    fun leaveParty() {
+        val w = _world.value
+        applyPartyResult(com.example.game.multiplayer.PartyCoordinator.leave(_party.value, w.saveId, w.playerName))
+    }
+
+    private fun applyPartyResult(res: com.example.game.multiplayer.PartyCoordinator.Result) {
+        _party.value = res.party
+        res.outbound.forEach { multiplayerManager.broadcastPartySignal(it) }
+        val others = res.party.otherIds(_world.value.saveId)
+        _world.update { prev ->
+            val logged = if (res.log != null) prev.copy(statusLog = (prev.statusLog + res.log).takeLast(6)) else prev
+            if (logged.partyMemberIds == others) logged else logged.copy(partyMemberIds = others)
+        }
+        refreshPartyNearby(multiplayerState.value)
+        // Drop an unanswered invite after it times out
+        res.party.incomingInvite?.let { inv ->
+            viewModelScope.launch {
+                delay(com.example.game.multiplayer.PartyCoordinator.INVITE_TIMEOUT_MS)
+                if (_party.value.incomingInvite == inv) _party.value = _party.value.copy(incomingInvite = null)
+            }
+        }
+    }
+
+    private fun refreshPartyNearby(mp: MultiplayerUiState) {
+        val w = _world.value
+        val nearby = if (w.partyMemberIds.isEmpty()) 0 else mp.remotePlayers.count {
+            it.playerId in w.partyMemberIds && it.floor == w.floor &&
+                maxOf(kotlin.math.abs(it.x - w.playerX), kotlin.math.abs(it.y - w.playerY)) <= com.example.game.multiplayer.PartyCoordinator.SHARE_RANGE
+        }
+        if (nearby != w.partyNearby) _world.update { it.copy(partyNearby = nearby) }
     }
 
     private fun applyTradeTransition(res: PlayerTradeCoordinator.TransitionResult) {

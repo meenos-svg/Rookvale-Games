@@ -155,6 +155,11 @@ fun GameScreen(
     onLoadLeaderboard: (String) -> Unit = {},
     onDismissInspectedPlayer: () -> Unit = {},
     onRequestTrade: (RemotePlayerState) -> Unit = {},
+    party: com.example.game.multiplayer.PartyState = com.example.game.multiplayer.PartyState(),
+    onInviteParty: (RemotePlayerState) -> Unit = {},
+    onAcceptParty: () -> Unit = {},
+    onDeclineParty: () -> Unit = {},
+    onLeaveParty: () -> Unit = {},
     onAcceptTrade: () -> Unit = {},
     onDeclineTrade: () -> Unit = {},
     onCancelTrade: () -> Unit = {},
@@ -267,7 +272,16 @@ fun GameScreen(
                     HudElement.TRACKER, Alignment.TopStart, hud, hudEditMode, onUpdateHudLayout,
                     modifier = Modifier.padding(top = 58.dp)
                 ) {
-                    AdventureTrackerCard(state = state, onCancelWalk = onCancelWalk)
+                    androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        PartyStrip(
+                            party = party,
+                            selfId = state.saveId,
+                            onAccept = onAcceptParty,
+                            onDecline = onDeclineParty,
+                            onLeave = onLeaveParty
+                        )
+                        AdventureTrackerCard(state = state, onCancelWalk = onCancelWalk)
+                    }
                 }
             }
 
@@ -467,7 +481,9 @@ fun GameScreen(
                         peer = inspectedPeer,
                         canTrade = multiplayerState.status == ConnectionStatus.ONLINE,
                         onTrade = { onRequestTrade(inspectedPeer) },
-                        onDismiss = onDismissInspectedPlayer
+                        onDismiss = onDismissInspectedPlayer,
+                        onParty = if (inspectedPeer.playerId in party.members) null else ({ onInviteParty(inspectedPeer) }),
+                        partyLabel = "Invite"
                     )
                 }
             }

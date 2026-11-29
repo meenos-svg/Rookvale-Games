@@ -237,6 +237,12 @@ object NpcInteractions {
         var s = GameEngine.grantExperience(state, m.scaledXpReward.toLong(), m.x.toFloat(), m.y.toFloat(), nowMs)
         if (m.isSummon) return s
 
+        val partyBonus = (m.scaledXpReward * com.example.game.multiplayer.PartyCoordinator.bonusMultiplier(s.partyNearby)).toLong()
+        if (partyBonus > 0) {
+            s = GameEngine.grantExperience(s, partyBonus, m.x.toFloat(), m.y.toFloat() - 0.2f, nowMs)
+                .addLogInternal("Party bonus: +$partyBonus XP.")
+        }
+
         if (m.type in TownCrier.featuredCreatures(wallClockMs)) {
             val bonus = (m.scaledXpReward * TownCrier.FEATURED_XP_BONUS).toLong()
             if (bonus > 0) {

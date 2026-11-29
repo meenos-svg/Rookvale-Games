@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
                 val displaySettings by gameViewModel.displaySettings.collectAsStateWithLifecycle()
                 val adminAuditState by gameViewModel.adminAuditState.collectAsStateWithLifecycle()
                 val tradeSession by gameViewModel.tradeSession.collectAsStateWithLifecycle()
+                val party by gameViewModel.party.collectAsStateWithLifecycle()
                 val leaderboard by gameViewModel.leaderboard.collectAsStateWithLifecycle()
 
                 when (screen) {
@@ -158,6 +159,11 @@ class MainActivity : ComponentActivity() {
                             onLoadLeaderboard = gameViewModel::loadLeaderboard,
                             onDismissInspectedPlayer = gameViewModel::dismissInspectedPlayer,
                             onRequestTrade = gameViewModel::requestTradeWithPlayer,
+                            party = party,
+                            onInviteParty = gameViewModel::invitePlayerToParty,
+                            onAcceptParty = gameViewModel::acceptPartyInvite,
+                            onDeclineParty = gameViewModel::declinePartyInvite,
+                            onLeaveParty = gameViewModel::leaveParty,
                             onAcceptTrade = gameViewModel::acceptTradeInvite,
                             onDeclineTrade = gameViewModel::declineTradeInvite,
                             onCancelTrade = { gameViewModel.cancelTrade() },

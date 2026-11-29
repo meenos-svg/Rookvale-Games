@@ -78,6 +78,8 @@ class RealtimeMultiplayerManager(
 
     private val _tradeSignalEvents = MutableSharedFlow<TradeSignalEvent>(extraBufferCapacity = 64)
     val tradeSignalEvents: SharedFlow<TradeSignalEvent> = _tradeSignalEvents.asSharedFlow()
+    private val _partySignalEvents = MutableSharedFlow<PartySignal>(extraBufferCapacity = 32)
+    val partySignalEvents: SharedFlow<PartySignal> = _partySignalEvents.asSharedFlow()
 
     private val refCounter = AtomicLong(1L)
     private var activeWebSocket: WebSocket? = null
@@ -635,6 +637,44 @@ class RealtimeMultiplayerManager(
         "items" to remainingItems.take(24).map { mapOf("id" to it.itemId, "c" to it.count) },
         "empty" to emptied
     )
+
+    fun broadcastPartySignal(signal: PartySignal) {
+        val ws = activeWebSocket ?: return
+        if (_uiState.value.status != ConnectionStatus.ONLINE) return
+        sendBroadcast(ws, MultiplayerConfig.WORLD_CHANNEL_TOPIC, "party_signal", partySignalPayloadToMap(signal))
+    }
+
+    fun partySignalPayloadToMap(signal: PartySignal): Map<String, Any?> = mapOf(
+        "type" to signal.type.name,
+        "pid" to signal.partyId,
+        "fromId" to signal.fromId,
+        "fromName" to MultiplayerSanitizer.sanitizeName(signal.fromName),
+        "toId" to signal.toId,
+        "members" to signal.members.take(PartyCoordinator.MAX_SIZE).map { mapOf("id" to it.first, "n" to MultiplayerSanitizer.sanitizeName(it.second)) }
+    )
+
+    private fun applyIncomingPartySignal(body: Map<String, Any?>) {
+        val localId = latestLocalPayload?.playerId ?: return
+        val toId = MultiplayerSanitizer.sanitizeId(body["toId"] as? String)
+        val fromId = MultiplayerSanitizer.sanitizeId(body["fromId"] as? String)
+        if (toId != localId || fromId.isBlank() || fromId == localId) return
+        val type = runCatching { PartySignalType.valueOf((body["type"] as? String)?.uppercase().orEmpty()) }.getOrNull() ?: return
+        val members = (body["members"] as? List<*>).orEmpty().take(PartyCoordinator.MAX_SIZE).mapNotNull { raw ->
+            val m = raw as? Map<*, *> ?: return@mapNotNull null
+            val id = MultiplayerSanitizer.sanitizeId(m["id"] as? String)
+            if (id.isBlank()) null else id to MultiplayerSanitizer.sanitizeName(m["n"] as? String)
+        }
+        _partySignalEvents.tryEmit(
+            PartySignal(
+                type = type,
+                partyId = MultiplayerSanitizer.sanitizeId(body["pid"] as? String),
+                fromId = fromId,
+                fromName = MultiplayerSanitizer.sanitizeName(body["fromName"] as? String),
+                toId = toId,
+                members = members
+            )
+        )
+    }
 
     fun tradeSignalPayloadToMap(signal: TradeSignalEvent): Map<String, Any?> = mapOf(
         "type" to signal.type.name,
@@ -1219,6 +1259,7 @@ class RealtimeMultiplayerManager(
                     "loot_spawn" -> if (topic == expectedFloorTopic) applyRemoteLootSpawn(innerBody)
                     "loot_claim" -> if (topic == expectedFloorTopic) applyRemoteLootClaim(innerBody)
                     "trade_signal" -> if (isWorldTopic || topic == expectedFloorTopic) applyIncomingTradeSignal(innerBody)
+                    "party_signal" -> if (isWorldTopic) applyIncomingPartySignal(innerBody)
                     "monster_sync" -> if (topic == expectedFloorTopic) applyMonsterSync(innerBody)
                     "monster_hit" -> if (topic == expectedFloorTopic) applyRemoteMonsterHit(innerBody)
                     "monster_attack" -> if (topic == expectedFloorTopic) applyRemoteMonsterAttack(innerBody)
