@@ -105,6 +105,7 @@ object TileSpriteAtlas {
         TileType.CRATE_BARREL -> drawDepotChest(false)
         TileType.BOOKSHELF -> drawFletchingBench()
         TileType.CRYSTAL_PILLAR -> drawOreVein(0xFF9B7BFF.toInt(), 0xFFE3D4FF.toInt(), 0xFF3E355C.toInt(), frame)
+        TileType.WAYSTONE -> drawOreVein(0xFF8C909A.toInt(), 0xFF6FF3FF.toInt(), 0xFF3A3D45.toInt(), frame)
         TileType.TEMPLE_PEW -> drawWoodPier()
         TileType.WEAPON_RACK -> drawBlacksmithAnvil()
         TileType.MOORED_BOAT -> drawWater(frame)

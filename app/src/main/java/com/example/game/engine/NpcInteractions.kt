@@ -276,6 +276,7 @@ object NpcInteractions {
         TalentEngine.handleAction(state, cmd, arg)?.let { return it }
         TempleBlessing.handleAction(state, cmd)?.let { return it }
         Achievements.handleAction(state, cmd, arg)?.let { return it }
+        Waystones.handleAction(state, cmd, arg, nowMs)?.let { return it }
         return when (cmd) {
             "hunt_accept" -> acceptContract(state, arg)
             "hunt_abandon" -> abandonContract(state)
