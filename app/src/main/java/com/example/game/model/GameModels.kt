@@ -731,6 +731,8 @@ enum class TileType(val walkable: Boolean, val blocksSight: Boolean = false) {
     CRYSTAL_PILLAR(false),
     /** Glowing travel stone in every town: touch it to unlock, tap it to travel. */
     WAYSTONE(false),
+    /** Straw training dummy in town: tap to train weapon, distance or magic skill safely. */
+    TRAINING_DUMMY(false),
     TEMPLE_PEW(false),
     WEAPON_RACK(false),
     MOORED_BOAT(false),
@@ -1890,6 +1892,8 @@ data class GameWorldState(
     val choppedTrees: Map<Triple<Int, Int, Int>, Int> = emptyMap(),
     val corpses: List<CorpseEntity> = emptyList(),
     val targetMonsterId: Int? = null,
+    /** Training dummy the hero is practising on (not saved). */
+    val trainingDummy: Pair<Int, Int>? = null,
     val autoFollowTarget: Boolean = false,
     val floatingTexts: List<FloatingText> = emptyList(),
     val projectiles: List<ProjectileEffect> = emptyList(),

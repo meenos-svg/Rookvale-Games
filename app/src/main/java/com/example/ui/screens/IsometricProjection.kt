@@ -275,6 +275,7 @@ object IsometricTileDrawer {
         TileType.BOOKSHELF,
         TileType.CRYSTAL_PILLAR,
         TileType.WAYSTONE,
+        TileType.TRAINING_DUMMY,
         TileType.TEMPLE_PEW,
         TileType.WEAPON_RACK,
         TileType.MOORED_BOAT,
@@ -597,6 +598,7 @@ object IsometricTileDrawer {
             }
             TileType.TEMPLE_ALTAR, TileType.TEMPLE_PEW, TileType.TEMPLE_WALL -> TileType.TEMPLE_FLOOR
             TileType.WAYSTONE -> TileType.COBBLESTONE
+            TileType.TRAINING_DUMMY -> TileType.DIRT_FLOOR
             TileType.RUNECRAFTING_TABLE, TileType.BOOKSHELF, TileType.CRYSTAL_PILLAR -> when {
                 tx in 1416..1434 && ty in 574..587 -> TileType.ARCANE_FLOOR
                 tx in 1388..1404 && ty in 574..587 -> TileType.TEMPLE_FLOOR
@@ -1335,6 +1337,21 @@ object IsometricTileDrawer {
                         scope.drawCircle(shelfColors[(i + 2) and 3], 2.2f, Offset(cx + (i - 1.5f) * 4.5f, cy - unitH * 0.76f))
                     }
                 }
+            }
+            TileType.TRAINING_DUMMY -> {
+                // Wooden post with a straw body, a cross-bar for arms and a red-and-white target on the chest
+                val wood = Color(0xFF7A5230); val woodDark = Color(0xFF4E321C)
+                val straw = Color(0xFFD9B95E); val strawDark = Color(0xFFA9883A)
+                scope.drawLine(woodDark, Offset(cx, cy), Offset(cx, cy - unitH * 1.15f), strokeWidth = unitW * 0.07f)
+                scope.drawLine(wood, Offset(cx - unitW * 0.18f, cy - unitH * 0.92f), Offset(cx + unitW * 0.18f, cy - unitH * 0.92f), strokeWidth = unitW * 0.05f)
+                scope.drawOval(strawDark, topLeft = Offset(cx - unitW * 0.13f, cy - unitH * 1.02f), size = androidx.compose.ui.geometry.Size(unitW * 0.26f, unitH * 0.62f))
+                scope.drawOval(straw, topLeft = Offset(cx - unitW * 0.11f, cy - unitH * 1.0f), size = androidx.compose.ui.geometry.Size(unitW * 0.22f, unitH * 0.58f))
+                scope.drawCircle(strawDark, unitW * 0.085f, Offset(cx, cy - unitH * 1.16f))
+                scope.drawCircle(straw, unitW * 0.07f, Offset(cx, cy - unitH * 1.16f))
+                val chest = Offset(cx, cy - unitH * 0.74f)
+                scope.drawCircle(Color(0xFFC0392B), unitW * 0.07f, chest)
+                scope.drawCircle(Color(0xFFF5F0E6), unitW * 0.045f, chest)
+                scope.drawCircle(Color(0xFFC0392B), unitW * 0.02f, chest)
             }
             TileType.WAYSTONE -> {
                 // Grey standing stone on a plinth with glowing cyan runes and a floating spark
