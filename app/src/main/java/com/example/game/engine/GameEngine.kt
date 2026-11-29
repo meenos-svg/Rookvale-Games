@@ -406,13 +406,19 @@ object GameEngine {
 
     fun walkSpeedTilesPerSec(level: Int): Float = 1000f / stepIntervalMs(level)
 
+    /** Step interval for this hero, including a ridden mount's speed bonus. */
+    fun stepIntervalMs(state: GameWorldState): Long =
+        (stepIntervalMs(state.level) / Companions.speedMultiplier(state)).roundToLong().coerceAtLeast(80L)
+
+    fun walkSpeedTilesPerSec(state: GameWorldState): Float = 1000f / stepIntervalMs(state)
+
     /** True when the previous step's animation has finished and the hero may take the next step. */
     fun isStepReady(state: GameWorldState, nowMs: Long): Boolean =
-        state.lastPlayerMoveMs <= 0L || nowMs - state.lastPlayerMoveMs >= stepIntervalMs(state.level)
+        state.lastPlayerMoveMs <= 0L || nowMs - state.lastPlayerMoveMs >= stepIntervalMs(state)
 
     /** 0..1 progress of the current step's glide, used by the renderer. */
     fun stepGlideFraction(state: GameWorldState, nowMs: Long): Float =
-        ((nowMs - state.lastPlayerMoveMs).toFloat() / stepIntervalMs(state.level)).coerceIn(0f, 1f)
+        ((nowMs - state.lastPlayerMoveMs).toFloat() / stepIntervalMs(state)).coerceIn(0f, 1f)
 
     fun handleTileTap(
         state: GameWorldState,
@@ -1181,6 +1187,7 @@ object GameEngine {
             tickCount = state.tickCount + 1,
             lastCombatTickMs = nowMs
         )
+        s = Companions.petTick(s, nowMs)
 
         val floorMap = WorldMaps.getFloor(s.floor)
         val inPz = floorMap.isProtectionZone(s.playerX, s.playerY)

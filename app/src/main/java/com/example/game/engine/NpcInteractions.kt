@@ -285,7 +285,8 @@ object NpcInteractions {
         LootCollection.handleAction(state, cmd, arg, nowMs)?.let { return it }
         TalentEngine.handleAction(state, cmd, arg)?.let { return it }
         TempleBlessing.handleAction(state, cmd)?.let { return it }
-        GearUpgrades.handleAction(state, cmd)?.let { return it }
+        GearUpgrades.handleAction(state, action)?.let { return it }
+        Companions.handleAction(state, action)?.let { return it }
         Achievements.handleAction(state, cmd, arg)?.let { return it }
         Waystones.handleAction(state, cmd, arg, nowMs)?.let { return it }
         DailyTasks.handleAction(state, cmd, arg, nowMs)?.let { return it }
