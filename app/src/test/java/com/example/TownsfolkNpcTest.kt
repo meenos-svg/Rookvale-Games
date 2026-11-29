@@ -37,7 +37,7 @@ class TownsfolkNpcTest {
     fun everyNewTownsfolkStandsOnOpenGroundAwayFromPortals() {
         val floor0 = WorldMaps.getFloor(0)
         val spots = WorldMaps.npcs.filter { it.role in newRoles }
-        assertEquals(31, spots.size)
+        assertEquals(33, spots.size)
         spots.forEach { n ->
             assertTrue("${n.name} must stand on walkable ground", floor0.tileAt(n.x, n.y).walkable)
             assertTrue("${n.name} must be approachable", listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1).any { (dx, dy) -> floor0.tileAt(n.x + dx, n.y + dy).walkable })
@@ -46,7 +46,7 @@ class TownsfolkNpcTest {
         // Town NPCs are inside the safe zone
         spots.filter { it.role != NpcRole.DUNGEON_GUIDE }.forEach { assertTrue("${it.name} should be in town", floor0.isProtectionZone(it.x, it.y)) }
         // Every guide has lines
-        spots.filter { it.role == NpcRole.DUNGEON_GUIDE }.forEach { assertTrue(DungeonGuides.byGuideName.containsKey(it.name)) }
+        spots.filter { it.role == NpcRole.DUNGEON_GUIDE }.forEach { assertTrue(it.name, DungeonGuides.byGuideName.containsKey(it.name) || com.example.game.engine.CityQuests.forGiver(it.name) != null) }
     }
 
     @Test

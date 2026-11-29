@@ -74,6 +74,8 @@ object NpcInteractions {
                 else "Sage Ilsa: 'Slay creatures and I'll record what you learn. Each finished entry makes you deadlier against that beast.'"
                 closedMovement(state).copy(activePanel = ActivePanel.BESTIARY, activeShopId = null).addLogInternal(line)
             }
+            NpcRole.DUNGEON_GUIDE -> CityQuests.forGiver(npc.name)?.let { CityQuests.talk(closedMovement(state), it, wallClockMs) }
+                ?: closedMovement(state).addLogInternal(DungeonGuides.messageFor(npc.name))
             NpcRole.TOWN_CRIER -> when (npc.name) {
                 "Crier Pell" -> mirewatchCrier(closedMovement(state), wallClockMs)
                 "Crier Nadim" -> sunspireCrier(closedMovement(state), wallClockMs)
@@ -81,7 +83,6 @@ object NpcInteractions {
                 "Crier Ignatius" -> ashenCrier(closedMovement(state), wallClockMs)
                 else -> crierNews(closedMovement(state), wallClockMs)
             }
-            NpcRole.DUNGEON_GUIDE -> closedMovement(state).addLogInternal(DungeonGuides.messageFor(npc.name))
             else -> null
         }
     }
@@ -137,6 +138,7 @@ object NpcInteractions {
             .addLogInternal("Crier Halvard: 'Hear ye! Frost hunt of the day: every ${featured.displayName} slain gives +$pct% XP, for the next ${TownCrier.hoursUntilTomorrow(wallClockMs)}h!'")
             .addLogInternal("Crier Halvard: 'Huntmaster Sigrun posts bounties by the Eternal Hearth, and Ulfa trades furs and picks by the south gate.'")
             .addLogInternal("Crier Halvard: 'Warm yourself in the hot springs, and try the ice-fishing piers on the frozen lake!'")
+            .addLogInternal("Crier Halvard: 'Jarl Eirikr seeks heroes of level 42 or more. Find him in the mead hall.'")
     }
 
     fun ashenCrier(state: GameWorldState, wallClockMs: Long = System.currentTimeMillis()): GameWorldState {
@@ -146,6 +148,7 @@ object NpcInteractions {
             .addLogInternal("Crier Ignatius: 'Hear ye! Ember hunt of the day: every ${featured.displayName} slain gives +$pct% XP, for the next ${TownCrier.hoursUntilTomorrow(wallClockMs)}h!'")
             .addLogInternal("Crier Ignatius: 'Warmaster Dravek posts bounties in the Crucible Plaza, and Sorrel trades slag and picks in the ash market.'")
             .addLogInternal("Crier Ignatius: 'The Foundry shaft lies just outside the West Gate. Cast for emberfin in the quench pool!'")
+            .addLogInternal("Crier Ignatius: 'Forgelord Varrus needs a champion of level 55 or more. He waits in the Great Foundry.'")
     }
 
     // ---------------------------------------------------------------- Hunt contracts
@@ -246,6 +249,7 @@ object NpcInteractions {
             s = s.addLogInternal("Bestiary: ${m.type.displayName} entry complete! Visit Sage Ilsa at the Academy.")
         }
 
+        s = CityQuests.onKill(s, m.type)
         val contract = activeContract(s)
         if (contract != null && contract.target == m.type) {
             val k = huntKills(s)

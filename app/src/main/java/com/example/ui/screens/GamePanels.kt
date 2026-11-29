@@ -1011,6 +1011,10 @@ private fun SkillsPanelContent(state: GameWorldState, onAction: (String) -> Unit
                     )
                     ExperienceChartSection(state.level)
                     BlessingRow(state, onAction)
+                    com.example.game.engine.CityQuests.activeSummaries(state).forEach { (title, progress) ->
+                        Text("📜 $title", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = TorchGold, modifier = Modifier.padding(top = 4.dp))
+                        Text(progress, style = MaterialTheme.typography.labelSmall, color = ParchmentMuted)
+                    }
                     if (state.vocation == Vocation.ADVENTURER) {
                         Text(
                             text = if (state.level >= ORACLE_MIN_LEVEL) {
