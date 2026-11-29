@@ -80,11 +80,11 @@ object TalentTrees {
             TalentBranch(
                 "k_warmonger", "Warmonger", "Hit harder and faster",
                 listOf(
-                    t("k_brutal_strikes", "Brutal Strikes", 0, 5, "Put your weight behind every swing.", e("MELEE_DMG_PCT") to 2.0),
+                    t("k_brutal_strikes", "Brutal Strikes", 0, 5, "Put your weight behind every swing.", e("MELEE_DMG_PCT") to 1.5),
                     t("k_battle_rhythm", "Battle Rhythm", 1, 3, "Find the beat of the fight.", e("ATTACK_SPEED_PCT") to 3.0),
                     t("k_executioner", "Executioner", 2, 3, "Strike where armor is thin.", e("CRIT_CHANCE_PCT") to 3.0),
                     t("k_bloodthirst", "Bloodthirst", 3, 2, "Drink the strength of the fallen.", e("LIFESTEAL_PCT") to 2.0),
-                    t("k_berserker", "Berserker", 4, 1, "Capstone: an unstoppable storm of steel.", e("MELEE_DMG_PCT") to 10.0, e("ATTACK_SPEED_PCT") to 5.0)
+                    t("k_berserker", "Berserker", 4, 1, "Capstone: an unstoppable storm of steel.", e("MELEE_DMG_PCT") to 7.0, e("ATTACK_SPEED_PCT") to 5.0)
                 )
             ),
             TalentBranch(
@@ -92,9 +92,9 @@ object TalentTrees {
                 listOf(
                     t("k_weapon_mastery", "Weapon Mastery", 0, 5, "Your gear answers to you.", e("PROC_CHANCE_PCT") to 1.0),
                     t("k_sweeping_blows", "Sweeping Blows", 1, 3, "Wide arcs that catch the crowd.", e("PROC_POWER_PCT") to 8.0),
-                    t("k_war_cry", "War Cry", 2, 3, "Fury that sharpens every edge.", e("MELEE_DMG_PCT") to 3.0),
+                    t("k_war_cry", "War Cry", 2, 3, "Fury that sharpens every edge.", e("MELEE_DMG_PCT") to 2.0),
                     t("k_cleave", "Cleave", 3, 2, "One swing, many foes.", e("PROC_TARGETS") to 1.0),
-                    t("k_warlord_cap", "Warlord", 4, 1, "Capstone: your weapon's power unleashed.", e("PROC_CHANCE_PCT") to 4.0, e("PROC_POWER_PCT") to 15.0)
+                    t("k_warlord_cap", "Warlord", 4, 1, "Capstone: your weapon's power unleashed.", e("PROC_CHANCE_PCT") to 3.0, e("PROC_POWER_PCT") to 10.0)
                 )
             )
         )
@@ -142,11 +142,11 @@ object TalentTrees {
             TalentBranch(
                 "m_destruction", "Destruction", "Raw spell damage",
                 listOf(
-                    t("m_arcane_focus", "Arcane Focus", 0, 5, "Narrow the will, sharpen the bolt.", e("MAGIC_DMG_PCT") to 2.0),
+                    t("m_arcane_focus", "Arcane Focus", 0, 5, "Narrow the will, sharpen the bolt.", e("MAGIC_DMG_PCT") to 1.5),
                     t("m_overload", "Overload", 1, 3, "Push past the safe limit.", e("CRIT_CHANCE_PCT") to 3.0),
                     t("m_searing_power", "Searing Power", 2, 3, "Spells that burn hotter.", e("MAGIC_DMG_PCT") to 3.0),
                     t("m_chain_lightning", "Chain Lightning", 3, 2, "Effects arc between foes.", e("PROC_TARGETS") to 1.0),
-                    t("m_archmage", "Archmage", 4, 1, "Capstone: mastery of destruction.", e("MAGIC_DMG_PCT") to 12.0)
+                    t("m_archmage", "Archmage", 4, 1, "Capstone: mastery of destruction.", e("MAGIC_DMG_PCT") to 9.0)
                 )
             ),
             TalentBranch(
