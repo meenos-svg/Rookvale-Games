@@ -222,9 +222,16 @@ data class SkillProgress(
     val level: Int = 10,
     val points: Double = 0.0
 ) {
+    /**
+     * Points to the next skill level. The old +22%-per-level curve is kept for the early levels (fast),
+     * but from about skill 34 it switches to a straight line (+85 points per level) so skills keep up with
+     * character level: a Knight reaches Sword ~52 around Lv 55-60, matching Tier 6 gear.
+     */
     fun requiredPointsForNext(): Double {
         val delta = (level - 9).coerceAtLeast(1)
-        return 14.0 * Math.pow(1.22, delta.toDouble())
+        val early = 14.0 * Math.pow(1.22, delta.toDouble())
+        val late = 85.0 * delta
+        return minOf(early, late)
     }
 
     fun progressFraction(): Float {
@@ -237,9 +244,16 @@ data class SkillProgress(
      * 30 * 1.24^(level - 1) so climbing 1 -> 4 (Healing) -> 7 (HMM) -> 12 (GFB) -> 15 (SD)
      * rewards steady casting and runecrafting.
      */
+    /**
+     * Mana to spend for the next magic level. Early levels follow the old +24% curve; past magic 17
+     * it grows like level^2.78 instead, so a Mage reaches magic ~52 around Lv 60 (Tier 6 wands).
+     */
     fun requiredMagicXpForNext(): Double {
         val exp = (level - 1).coerceAtLeast(0)
-        return 30.0 * Math.pow(1.24, exp.toDouble())
+        val early = 30.0 * Math.pow(1.24, exp.toDouble())
+        if (level < 17) return early
+        val late = 0.343 * Math.pow(level.toDouble(), 2.78)
+        return minOf(early, late)
     }
 
     fun magicProgressFraction(): Float {
