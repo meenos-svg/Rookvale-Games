@@ -1922,6 +1922,10 @@ data class GameWorldState(
     val targetMonsterId: Int? = null,
     /** Training dummy the hero is practising on (not saved). */
     val trainingDummy: Pair<Int, Int>? = null,
+    /** Other party members' player ids (not saved; set by the party system). */
+    val partyMemberIds: Set<String> = emptySet(),
+    /** Party members close enough to share kills right now (drives the party XP bonus). */
+    val partyNearby: Int = 0,
     val autoFollowTarget: Boolean = false,
     val floatingTexts: List<FloatingText> = emptyList(),
     val projectiles: List<ProjectileEffect> = emptyList(),

@@ -1,5 +1,7 @@
 package com.example.game.engine
 
+import com.example.game.multiplayer.PartyCoordinator
+
 import com.example.game.model.*
 import com.example.game.multiplayer.LocalMonsterAttackEvent
 import com.example.game.multiplayer.LocalMonsterHitEvent
@@ -1556,7 +1558,10 @@ object GameEngine {
             s.pendingRespawns
         }
 
-        val localContributed = localPlayerId.isNotBlank() && localPlayerId in updatedContributors
+        // Party members nearby share the kill even if they didn't land a hit
+        val partyShare = event.attackerId in s.partyMemberIds &&
+            maxOf(kotlin.math.abs(event.fromX - s.playerX), kotlin.math.abs(event.fromY - s.playerY)) <= PartyCoordinator.SHARE_RANGE
+        val localContributed = localPlayerId.isNotBlank() && (localPlayerId in updatedContributors || partyShare)
         s = s.copy(
             monsters = remainingMonsters,
             targetMonsterId = if (s.targetMonsterId == m.id) null else s.targetMonsterId,

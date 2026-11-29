@@ -89,7 +89,9 @@ fun AdventurerActionCard(
     canTrade: Boolean,
     onTrade: () -> Unit,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onParty: (() -> Unit)? = null,
+    partyLabel: String = "Party"
 ) {
     Surface(
         color = BasaltDark.copy(alpha = 0.96f),
@@ -153,6 +155,17 @@ fun AdventurerActionCard(
                     text = "Trade",
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold)
                 )
+            }
+            if (onParty != null) {
+                OutlinedButton(
+                    onClick = onParty,
+                    enabled = canTrade,
+                    shape = RoundedCornerShape(6.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                    modifier = Modifier.heightIn(min = 38.dp).testTag("adventurer_card_party_button")
+                ) {
+                    Text(partyLabel, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold), color = TorchGold)
+                }
             }
             IconButton(
                 onClick = onDismiss,
@@ -827,5 +840,62 @@ private fun TradeGoldChip(
             color = if (enabled) accent else ParchmentMuted.copy(alpha = 0.5f),
             modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
         )
+    }
+}
+
+
+/** Party members (with a Leave button) and any pending party invite. */
+@Composable
+fun PartyStrip(
+    party: com.example.game.multiplayer.PartyState,
+    selfId: String,
+    onAccept: () -> Unit,
+    onDecline: () -> Unit,
+    onLeave: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val invite = party.incomingInvite
+    if (!party.inParty && invite == null) return
+    Surface(
+        color = BasaltDark.copy(alpha = 0.92f),
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, ExpEmerald.copy(alpha = 0.7f)),
+        modifier = modifier.widthIn(max = 260.dp).testTag("party_strip")
+    ) {
+        Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (invite != null) {
+                Text("${invite.fromName} invited you to a party", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = ParchmentLight, maxLines = 2)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Button(
+                        onClick = onAccept,
+                        colors = ButtonDefaults.buttonColors(containerColor = ExpEmerald, contentColor = ObsidianVoid),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                        modifier = Modifier.heightIn(min = 40.dp).testTag("party_accept")
+                    ) { Text("Join", fontWeight = FontWeight.Bold) }
+                    OutlinedButton(
+                        onClick = onDecline,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                        modifier = Modifier.heightIn(min = 40.dp).testTag("party_decline")
+                    ) { Text("No", color = ParchmentMuted) }
+                }
+            }
+            if (party.inParty) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("PARTY (${party.members.size})", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold), color = ExpEmerald, modifier = Modifier.weight(1f))
+                    Text(
+                        "Leave",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = ParchmentMuted,
+                        modifier = Modifier.clickable(onClick = onLeave).padding(horizontal = 6.dp, vertical = 4.dp).testTag("party_leave")
+                    )
+                }
+                party.members.entries.sortedBy { if (it.key == party.leaderId) 0 else 1 }.forEach { (id, name) ->
+                    Text(
+                        (if (id == party.leaderId) "★ " else "• ") + name + if (id == selfId) " (you)" else "",
+                        style = MaterialTheme.typography.labelSmall, color = ParchmentLight, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
     }
 }
