@@ -1714,14 +1714,17 @@ private fun DrawScope.drawIsometricLocalPlayer(
     quality: GraphicsQuality = GraphicsQuality.DEFAULT
 ) {
     val c = camera.tileCenterToScreen(fx, fy)
-    val feetY = c.y + hh * 0.14f
+    val groundY = c.y + hh * 0.14f
     val heightPx = spritePx * VolumetricShading.HEROIC_HUMANOID_SCALE
     val u = heightPx / 46f
+    val mount = com.example.game.engine.Companions.activeMount(state)
+    // Riding: the hero sits on the mount's back
+    val feetY = if (mount != null && !state.isSpectator) groundY - u * 9f else groundY
 
     // Stride cadence matches remote players (2.6 cycles/s at base pace) and speeds up with the
     // hero's level-based walking speed. The walking pose holds between consecutive steps of a walk
     // instead of snapping to idle on the last frame of every tile.
-    val stepMs = GameEngine.stepIntervalMs(state.level)
+    val stepMs = GameEngine.stepIntervalMs(state)
     val sinceStep = now - state.lastPlayerMoveMs
     val continuingWalk = (state.walkPath.isNotEmpty() || state.longRangeGoal != null || state.autoFollowTarget) && sinceStep < stepMs * 2
     val walking = moveFrac < 0.999f || continuingWalk
@@ -1737,7 +1740,7 @@ private fun DrawScope.drawIsometricLocalPlayer(
         scope = this,
         camera = camera,
         cx = c.x,
-        feetY = feetY,
+        feetY = groundY,
         radiusScale = 1.12f,
         heightTiles = 1.04f,
         jumpLiftRatio = (strideLift + atkEase * 0.22f).coerceIn(0f, 1f),
@@ -1765,6 +1768,11 @@ private fun DrawScope.drawIsometricLocalPlayer(
         hairColorIndex = state.hairColorIndex,
         equipment = state.equipment
     )
+    val faceDir = if (resolvedFacing.forwardScreenX >= 0f) 1f else -1f
+    com.example.game.engine.Companions.activePet(state)?.let { pet ->
+        if (!state.isSpectator) drawCompanionPet(c.x - faceDir * hw * 0.8f, groundY + hh * 0.08f, u, faceDir, Color(pet.colorArgb), walking, now)
+    }
+    if (mount != null && !state.isSpectator) drawCompanionMount(c.x, groundY, u, faceDir, Color(mount.colorArgb), walkPhase)
 
     if (state.isSpectator) {
         val layerBounds = androidx.compose.ui.geometry.Rect(
@@ -2235,3 +2243,39 @@ private fun DrawScope.drawProcAoeEffects(
     }
 }
 
+
+
+/** Simple four-legged mount drawn under a riding hero. */
+private fun DrawScope.drawCompanionMount(cx: Float, groundY: Float, u: Float, dir: Float, color: Color, walkPhase: Float) {
+    val dark = color.copy(red = color.red * 0.6f, green = color.green * 0.6f, blue = color.blue * 0.6f)
+    val bodyY = groundY - u * 9f
+    val swing = sin(walkPhase * PI.toFloat() * 2f) * u * 2.5f
+    // legs
+    for ((i, lx) in listOf(-9f, -5f, 5f, 9f).withIndex()) {
+        val off = if (i % 2 == 0) swing else -swing
+        drawLine(dark, Offset(cx + lx * u, bodyY + u * 2f), Offset(cx + lx * u + off, groundY), strokeWidth = u * 2.2f)
+    }
+    // body, neck, head, tail
+    drawOval(color, topLeft = Offset(cx - u * 13f, bodyY - u * 4.5f), size = androidx.compose.ui.geometry.Size(u * 26f, u * 10f))
+    drawLine(color, Offset(cx + dir * u * 9f, bodyY - u * 1f), Offset(cx + dir * u * 14f, bodyY - u * 9f), strokeWidth = u * 4.5f)
+    drawOval(color, topLeft = Offset(cx + dir * u * 15f - u * 4f, bodyY - u * 12f), size = androidx.compose.ui.geometry.Size(u * 8f, u * 5f))
+    drawCircle(Color(0xFF111111), radius = u * 0.8f, center = Offset(cx + dir * u * 16f, bodyY - u * 10.5f))
+    drawLine(dark, Offset(cx - dir * u * 12.5f, bodyY - u * 1.5f), Offset(cx - dir * u * 16f, bodyY + u * 5f), strokeWidth = u * 2.2f)
+}
+
+/** Small pet that trots beside the hero. */
+private fun DrawScope.drawCompanionPet(px: Float, groundY: Float, u: Float, dir: Float, color: Color, walking: Boolean, now: Long) {
+    val bob = if (walking) abs(sin(now / 110f)) * u * 1.4f else 0f
+    val y = groundY - u * 5f - bob
+    val dark = color.copy(red = color.red * 0.65f, green = color.green * 0.65f, blue = color.blue * 0.65f)
+    drawOval(Color.Black.copy(alpha = 0.25f), topLeft = Offset(px - u * 5f, groundY - u * 1.2f), size = androidx.compose.ui.geometry.Size(u * 10f, u * 2.4f))
+    drawLine(dark, Offset(px - u * 3f, y + u * 2f), Offset(px - u * 3f, groundY - bob * 0.3f), strokeWidth = u * 1.4f)
+    drawLine(dark, Offset(px + u * 3f, y + u * 2f), Offset(px + u * 3f, groundY - bob * 0.3f), strokeWidth = u * 1.4f)
+    drawOval(color, topLeft = Offset(px - u * 5f, y - u * 3f), size = androidx.compose.ui.geometry.Size(u * 10f, u * 6f))
+    drawLine(color, Offset(px - dir * u * 4.5f, y - u * 1f), Offset(px - dir * u * 8f, y - u * 5f), strokeWidth = u * 1.6f)
+    val head = Offset(px + dir * u * 5f, y - u * 4f)
+    drawCircle(color, radius = u * 3.4f, center = head)
+    drawCircle(dark, radius = u * 1.3f, center = Offset(head.x - dir * u * 1.5f, head.y - u * 3f))
+    drawCircle(dark, radius = u * 1.3f, center = Offset(head.x + dir * u * 1.2f, head.y - u * 3.2f))
+    drawCircle(Color(0xFF111111), radius = u * 0.7f, center = Offset(head.x + dir * u * 1.6f, head.y - u * 0.4f))
+}

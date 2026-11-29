@@ -873,7 +873,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     delay(WALK_LOOP_IDLE_POLL_MS)
                     continue
                 }
-                val waitMs = snapshot.lastPlayerMoveMs + GameEngine.stepIntervalMs(snapshot.level) - SystemClock.uptimeMillis()
+                val waitMs = snapshot.lastPlayerMoveMs + GameEngine.stepIntervalMs(snapshot) - SystemClock.uptimeMillis()
                 if (waitMs > 0L) {
                     // Sleep exactly until the next step is due (taps in between only change the route)
                     delay(waitMs.coerceAtMost(GameEngine.BASE_STEP_INTERVAL_MS))
@@ -902,7 +902,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     persistCurrentState(silent = true)
                 } else if (movedTile || changedRegion) {
                     lastLocalMoveUptimeMs = now
-                    lastMoveSpeedTilesPerSec = GameEngine.walkSpeedTilesPerSec(_world.value.level)
+                    lastMoveSpeedTilesPerSec = GameEngine.walkSpeedTilesPerSec(_world.value)
                     broadcastMovement(PlayerActionState.WALKING, now)
                     if (changedRegion) persistCurrentState(silent = true)
                 } else if (facingChanged) {
@@ -1307,7 +1307,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             if (moved || pathStarted) {
                 lastLocalMoveUptimeMs = now
-                lastMoveSpeedTilesPerSec = GameEngine.walkSpeedTilesPerSec(_world.value.level)
+                lastMoveSpeedTilesPerSec = GameEngine.walkSpeedTilesPerSec(_world.value)
                 broadcastMovement(PlayerActionState.WALKING, now)
             } else if (healed) {
                 broadcastCurrentState(PlayerActionState.HEALING)
@@ -1322,7 +1322,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun onDirectionStep(dir: Direction) {
         val now = SystemClock.uptimeMillis()
         // Manual steps follow the same level-based pace as walking, and never cut a glide short
-        if (now - lastStepMs < GameEngine.stepIntervalMs(_world.value.level)) return
+        if (now - lastStepMs < GameEngine.stepIntervalMs(_world.value)) return
         if (!GameEngine.isStepReady(_world.value, now)) return
         lastStepMs = now
         val remotes = multiplayerManager.uiState.value.remotePlayers
@@ -1342,7 +1342,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             persistCurrentState(silent = true)
         } else if (moved) {
             lastLocalMoveUptimeMs = now
-            lastMoveSpeedTilesPerSec = GameEngine.walkSpeedTilesPerSec(_world.value.level)
+            lastMoveSpeedTilesPerSec = GameEngine.walkSpeedTilesPerSec(_world.value)
             broadcastMovement(PlayerActionState.WALKING, now)
         } else if (facingChanged) {
             broadcastMovement(PlayerActionState.IDLE, now)
@@ -1664,7 +1664,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     if (st.walkPath.isNotEmpty() || st.longRangeGoal != null) {
                         val now = SystemClock.uptimeMillis()
                         lastLocalMoveUptimeMs = now
-                        lastMoveSpeedTilesPerSec = GameEngine.walkSpeedTilesPerSec(st.level)
+                        lastMoveSpeedTilesPerSec = GameEngine.walkSpeedTilesPerSec(st)
                         broadcastMovement(PlayerActionState.WALKING, now)
                     }
                     return@launch

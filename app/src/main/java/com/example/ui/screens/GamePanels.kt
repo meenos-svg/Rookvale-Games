@@ -553,6 +553,58 @@ private fun EquipmentPanelContent(
             color = if (isTwoHanded || offVocPenalty) TorchAmber else ParchmentMuted
         )
         GearUpgradeCard(state, onAction)
+        CompanionsCard(state, onAction)
+    }
+}
+
+/** Mounts (faster walking) and pets (auto-loot your corpses), bought in towns. */
+@Composable
+private fun CompanionsCard(state: GameWorldState, onAction: (String) -> Unit) {
+    val C = com.example.game.engine.Companions
+    val inTown = com.example.game.engine.GearUpgrades.inTown(state)
+    val rows: List<Triple<String, String, Int>> =
+        C.mounts.map { Triple(it.id, "🐎 ${it.name} • +${(it.speedBonus * 100).toInt()}% walk speed", it.level) } +
+            C.pets.map { Triple(it.id, "🐾 ${it.name} • loots within ${it.radius} tiles", it.level) }
+    val prices = (C.mounts.map { it.id to it.price } + C.pets.map { it.id to it.price }).toMap()
+    Surface(
+        color = StoneSurface,
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, TorchGold.copy(alpha = 0.55f)),
+        modifier = Modifier.fillMaxWidth().testTag("companions_card")
+    ) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Mounts & Pets", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = TorchGold)
+            Text("Mounts make you walk faster. A pet picks up loot from your kills nearby. Buy in any town.", style = MaterialTheme.typography.labelSmall, color = ParchmentMuted)
+            rows.forEach { (id, label, level) ->
+                val owned = C.owns(state, id)
+                val active = C.activeMount(state)?.id == id || C.activePet(state)?.id == id
+                val price = prices.getValue(id)
+                val canBuy = inTown && state.level >= level && state.gold + state.bankGold >= price
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = if (active) ExpEmerald else ParchmentLight, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            when {
+                                active -> "Active"
+                                owned -> "Owned"
+                                else -> "Lv $level • ${String.format(Locale.US, "%,d", price)} gp"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (owned) ExpEmerald else if (state.level >= level) ParchmentMuted else HealthCrimson
+                        )
+                    }
+                    if (owned) {
+                        OutlinedButton(onClick = { onAction("use_companion:$id") }, modifier = Modifier.height(44.dp).testTag("companion_use_$id")) {
+                            Text(if (active) "Put away" else "Use", color = TorchGold)
+                        }
+                    } else {
+                        OutlinedButton(onClick = { onAction("buy_companion:$id") }, enabled = canBuy, modifier = Modifier.height(44.dp).testTag("companion_buy_$id")) {
+                            Text("Buy", color = if (canBuy) TorchGold else ParchmentMuted)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

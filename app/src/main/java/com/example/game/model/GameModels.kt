@@ -1926,6 +1926,8 @@ data class GameWorldState(
     val partyMemberIds: Set<String> = emptySet(),
     /** Party members close enough to share kills right now (drives the party XP bonus). */
     val partyNearby: Int = 0,
+    /** When the active pet last looted a corpse (not saved). */
+    val petLastLootMs: Long = 0L,
     val autoFollowTarget: Boolean = false,
     val floatingTexts: List<FloatingText> = emptyList(),
     val projectiles: List<ProjectileEffect> = emptyList(),

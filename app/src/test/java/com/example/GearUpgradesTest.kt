@@ -71,6 +71,10 @@ class GearUpgradesTest {
         val after = NpcInteractions.handleAction(outside, "upgrade:WEAPON", 0L)
         assertEquals(0, after.equipment.upgradeOf(sword.id))
 
+        // The Gear panel button goes through the townsfolk action router (+1 always succeeds)
+        val viaButton = NpcInteractions.handleAction(heroInTown(), "upgrade:WEAPON", 0L)
+        assertEquals(1, viaButton.equipment.upgradeOf(sword.id))
+
         var s = GearUpgrades.upgrade(heroInTown(), EquipmentSlot.WEAPON, rng(0.0))
         s = s.copy(equipment = s.equipment.withSlot(EquipmentSlot.WEAPON, null))
         assertEquals(1, s.equipment.upgradeOf(sword.id))
