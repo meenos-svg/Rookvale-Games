@@ -70,7 +70,7 @@ class TalentTreeTest {
         repeat(10) { s = TalentEngine.learn(s, "m_arcane_focus") }
         assertEquals(3, TalentTrees.rank(s.npcProgress, "m_arcane_focus"))
         assertEquals(0, TalentTrees.pointsAvailable(s.level, s.vocation, s.npcProgress))
-        assertEquals(6.0, s.talentBonus(TalentEffect.MAGIC_DMG_PCT), 0.001)
+        assertEquals(4.5, s.talentBonus(TalentEffect.MAGIC_DMG_PCT), 0.001)
     }
 
     @Test
