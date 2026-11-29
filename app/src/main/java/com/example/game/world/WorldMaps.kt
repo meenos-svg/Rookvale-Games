@@ -172,6 +172,9 @@ object WorldMaps {
             add(NpcSpot(0, 381, 260, "Warmaster Dravek", NpcRole.HUNT_MASTER))
             add(NpcSpot(0, 386, 246, "Crier Ignatius", NpcRole.TOWN_CRIER))
             add(NpcSpot(0, 394, 283, "Sorrel", NpcRole.BLACKSMITH))
+            // City quest givers
+            add(NpcSpot(0, 1432, 204, "Jarl Eirikr", NpcRole.DUNGEON_GUIDE))
+            add(NpcSpot(0, 380, 236, "Forgelord Varrus", NpcRole.DUNGEON_GUIDE))
             // Dungeon guides beside each Rookvale dungeon entrance
             add(NpcSpot(0, ROOKVALE_ORIGIN_X + 86, ROOKVALE_ORIGIN_Y + 318, "Scout Bryn", NpcRole.DUNGEON_GUIDE))
             add(NpcSpot(0, ROOKVALE_ORIGIN_X + 314, ROOKVALE_ORIGIN_Y + 318, "Ranger Tamsin", NpcRole.DUNGEON_GUIDE))
