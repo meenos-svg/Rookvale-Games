@@ -195,6 +195,7 @@ object WorldMapTerrainSampler {
             TileType.FLETCHING_BENCH, TileType.WEAPON_RACK -> return 0xFFD4A054.toInt()
             TileType.RUNECRAFTING_TABLE, TileType.CRYSTAL_PILLAR -> return 0xFFA86BFF.toInt()
             TileType.WAYSTONE -> return 0xFF3FD8F0.toInt()
+            TileType.TRAINING_DUMMY -> return 0xFFD9B95E.toInt()
             TileType.DEPOT_CHEST, TileType.MINI_DEPOT, TileType.SHOP_COUNTER, TileType.TEMPLE_ALTAR ->
                 return 0xFF5CE1FF.toInt()
             TileType.FOUNTAIN -> return 0xFF56C9F7.toInt()

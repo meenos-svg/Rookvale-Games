@@ -237,6 +237,7 @@ internal fun minimapTileColor(tile: TileType): Color = when (tile) {
     TileType.FLETCHING_BENCH, TileType.WEAPON_RACK -> Color(0xFFD4A054)
     TileType.RUNECRAFTING_TABLE, TileType.CRYSTAL_PILLAR -> Color(0xFFA86BFF)
     TileType.WAYSTONE -> Color(0xFF3FD8F0)
+    TileType.TRAINING_DUMMY -> Color(0xFFD9B95E)
     TileType.BOOKSHELF -> Color(0xFF7A4B2A)
     TileType.TREE -> Color(0xFF1A3A1D)
     TileType.HEDGE -> Color(0xFF2B6127)

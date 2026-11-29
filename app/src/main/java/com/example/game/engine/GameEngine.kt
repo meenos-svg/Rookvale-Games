@@ -531,6 +531,12 @@ object GameEngine {
             return if (dist <= 2) blessAtTemple(baseState, nowMs) else setWalkPathToAdjacent(baseState, tx, ty, remotePlayersOnFloor)
         }
 
+        // 3a. Training dummies (safe skill training)
+        if (tile == TileType.TRAINING_DUMMY && baseState.floor == 0 && TrainingDummies.isDummy(tx, ty)) {
+            return if (TrainingDummies.canTrainFrom(baseState, tx, ty)) TrainingDummies.start(baseState, tx, ty)
+            else setWalkPathToAdjacent(baseState, tx, ty, remotePlayersOnFloor)
+        }
+
         // 3b. Town waystones (fast travel)
         if (tile == TileType.WAYSTONE && baseState.floor == 0) {
             val w = Waystones.at(tx, ty)
@@ -1143,6 +1149,7 @@ object GameEngine {
      */
     fun processPlayerAttackSubTick(state: GameWorldState, nowMs: Long): GameWorldState {
         if (state.deathReport != null) return state
+        TrainingDummies.tick(state, nowMs)?.let { return it }
         val floorMap = WorldMaps.getFloor(state.floor)
         if (floorMap.isProtectionZone(state.playerX, state.playerY)) return state
         val target = state.monsters.firstOrNull { it.id == state.targetMonsterId && it.floor == state.floor } ?: return state

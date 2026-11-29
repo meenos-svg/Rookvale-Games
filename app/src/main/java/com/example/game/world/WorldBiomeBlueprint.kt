@@ -960,6 +960,7 @@ object WorldBiomeBlueprint {
         // 1. Explicit dungeon portals outside Rookvale Valley, and the town waystones
         outerPortals[packCoord(x, y)]?.let { return it }
         if (com.example.game.engine.Waystones.at(x, y) != null) return TileType.WAYSTONE
+        if (com.example.game.engine.TrainingDummies.isDummy(x, y)) return TileType.TRAINING_DUMMY
 
         // 2. Biome-tiered outer-overworld ore veins
         outerOreLookup[packCoord(x, y)]?.let { return it }
