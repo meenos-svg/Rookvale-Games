@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.game.engine.Achievements
 import com.example.game.model.GameWorldState
 import com.example.game.model.ORACLE_MIN_LEVEL
 import com.example.game.model.Talent
@@ -59,9 +60,10 @@ private val BranchColors = listOf(Color(0xFF6FA8FF), Color(0xFFFF7A4D), Color(0x
 fun SkillsAndTalentsContent(state: GameWorldState, skills: @Composable () -> Unit, onAction: (String) -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
     val available = TalentTrees.pointsAvailable(state.level, state.vocation, state.npcProgress)
+    val claimable = Achievements.claimable(state).size
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("Skills", if (available > 0) "Talents ($available)" else "Talents").forEachIndexed { i, label ->
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Skills", if (available > 0) "Talents ($available)" else "Talents", if (claimable > 0) "Feats ($claimable)" else "Feats").forEachIndexed { i, label ->
                 val selected = tab == i
                 OutlinedButton(
                     onClick = { tab = i },
@@ -69,13 +71,18 @@ fun SkillsAndTalentsContent(state: GameWorldState, skills: @Composable () -> Uni
                         containerColor = if (selected) TorchGold else Color.Transparent,
                         contentColor = if (selected) ObsidianVoid else ParchmentLight
                     ),
-                    border = BorderStroke(1.dp, if (i == 1 && available > 0 && !selected) ExpEmerald else TorchGold.copy(alpha = 0.6f)),
-                    modifier = Modifier.weight(1f).testTag(if (i == 0) "skills_tab_skills" else "skills_tab_talents")
-                ) { Text(label, fontWeight = FontWeight.Bold) }
+                    border = BorderStroke(1.dp, if (((i == 1 && available > 0) || (i == 2 && claimable > 0)) && !selected) ExpEmerald else TorchGold.copy(alpha = 0.6f)),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                    modifier = Modifier.weight(1f).testTag(listOf("skills_tab_skills", "skills_tab_talents", "skills_tab_feats")[i])
+                ) { Text(label, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1) }
             }
         }
         Box(Modifier.weight(1f)) {
-            if (tab == 0) skills() else TalentTreeContent(state, onAction)
+            when (tab) {
+                0 -> skills()
+                1 -> TalentTreeContent(state, onAction)
+                else -> AchievementsContent(state, onAction)
+            }
         }
     }
 }
@@ -237,6 +244,58 @@ private fun TalentNode(state: GameWorldState, branch: TalentBranch, talent: Tale
                 border = BorderStroke(1.dp, if (canLearn) ExpEmerald else StoneBorderLight),
                 modifier = Modifier.testTag("talent_learn_${talent.id}")
             ) { Text(if (maxed) "MAX" else "+1", fontWeight = FontWeight.ExtraBold) }
+        }
+    }
+}
+
+
+@Composable
+fun AchievementsContent(state: GameWorldState, onAction: (String) -> Unit) {
+    val all = Achievements.all
+    LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("achievements")) {
+        item {
+            Text("FEATS • ${Achievements.claimedCount(state)}/${all.size} claimed", color = TorchGold, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.height(4.dp))
+        }
+        val ordered = all.sortedWith(compareBy({ !(Achievements.isDone(state, it) && !Achievements.isClaimed(state, it)) }, { Achievements.isClaimed(state, it) }))
+        ordered.forEach { a ->
+            item {
+                val done = Achievements.isDone(state, a)
+                val claimed = Achievements.isClaimed(state, a)
+                val prog = Achievements.progress(state, a)
+                Surface(
+                    color = if (claimed) StoneSurface.copy(alpha = 0.6f) else StoneElevated,
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, if (done && !claimed) ExpEmerald else if (claimed) TorchGold.copy(alpha = 0.5f) else StoneBorderLight),
+                    modifier = Modifier.fillMaxWidth().testTag("ach_${a.id}")
+                ) {
+                    Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (claimed) "🏆" else if (done) "★" else "☆", fontSize = 20.sp, color = if (done) TorchGold else ParchmentMuted)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(a.name, color = if (claimed) ParchmentMuted else ParchmentLight, fontWeight = FontWeight.ExtraBold)
+                            Text("${a.description} • ${a.category}", color = ParchmentMuted, style = MaterialTheme.typography.labelSmall)
+                            if (!claimed) {
+                                Spacer(Modifier.height(3.dp))
+                                Box(Modifier.fillMaxWidth().height(5.dp).background(ObsidianVoid, RoundedCornerShape(3.dp))) {
+                                    Box(Modifier.fillMaxWidth(prog.toFloat() / a.goal).height(5.dp).background(if (done) ExpEmerald else TorchGold.copy(alpha = 0.7f), RoundedCornerShape(3.dp)))
+                                }
+                                Text("$prog/${a.goal} • reward ${a.gold} gp", color = ParchmentMuted, style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                        if (done && !claimed) {
+                            Spacer(Modifier.width(6.dp))
+                            OutlinedButton(
+                                onClick = { onAction("ach_claim:${a.id}") },
+                                colors = ButtonDefaults.outlinedButtonColors(containerColor = ExpEmerald.copy(alpha = 0.25f), contentColor = ParchmentLight),
+                                border = BorderStroke(1.dp, ExpEmerald),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                modifier = Modifier.testTag("ach_claim_${a.id}")
+                            ) { Text("Claim", fontWeight = FontWeight.Bold) }
+                        }
+                    }
+                }
+            }
         }
     }
 }
