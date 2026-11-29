@@ -78,7 +78,49 @@ object CityQuests {
         outro = "Forgelord Varrus: 'I cast its last spark into this seal. Wear it, champion of Ashen.'"
     )
 
-    val all = listOf(jarlsSaga, embersOfTheCrown)
+    val saintsVigil = CityQuest(
+        id = "saints_vigil", title = "The Drowned Saint's Vigil", giver = "Abbess Morwen", minLevel = 20,
+        intro = "Abbess Morwen: 'The Drowned Saint kept the marsh's evils asleep. Her vigil has lapsed and they are waking. Will you keep it for her?'",
+        steps = listOf(
+            QuestStep("Slay 15 Bog Hags in Murkfen Hollow, just west of Mirewatch.", MonsterType.BOG_HAG, null, 15, 900, xpFor(21, 0.5),
+                "Abbess Morwen: 'The hags scatter. Bring iron so we can mend the shrine's bells.'"),
+            QuestStep("Bring the Abbess 6 Bog Iron Ore for the shrine bells.", null, "bog_iron_ore", 6, 700, xpFor(22, 0.3),
+                "Abbess Morwen: 'The bells ring again! Their mother still waits on her island.'"),
+            QuestStep("Slay Hagmother Vessa on her moated island in Murkfen Hollow.", MonsterType.HAGMOTHER_VESSA, null, 1, 2000, xpFor(25, 0.8),
+                "Abbess Morwen: 'Vessa is gone. Now the drowned vaults stir.'"),
+            QuestStep("Slay 15 Mire Lurkers in the Sunken Mire Vaults.", MonsterType.MIRE_LURKER, null, 15, 1800, xpFor(27, 0.6),
+                "Abbess Morwen: 'The lurkers fall back to their master in the sump.'"),
+            QuestStep("Slay Miremaw the Drowned below the Mire Vaults.", MonsterType.MIREMAW_THE_DROWNED, null, 1, 3500, xpFor(30, 0.8),
+                "Abbess Morwen: 'One last evil: the Sun-Fang beneath the Ziggurat.'"),
+            QuestStep("Slay Xolatl the Sun-Fang beneath the Overgrown Ziggurat.", MonsterType.XOLATL_THE_SUN_FANG, null, 1, 5000, xpFor(35, 1.0),
+                "Abbess Morwen: 'The marsh sleeps again!'")
+        ),
+        finalRewardItemId = "saints_tide_amulet",
+        outro = "Abbess Morwen: 'Wear the Saint's own amulet. The tide will always carry you home.'"
+    )
+
+    val sunKingsTomb = CityQuest(
+        id = "sun_kings_tomb", title = "The Sun King's Tomb", giver = "Vizier Rashid", minLevel = 30,
+        intro = "Vizier Rashid: 'Pharaoh Akhet broke his oath to Sunspire and took our sun-relics into the desert. I want them back, and his allies humbled.'",
+        steps = listOf(
+            QuestStep("Lay 15 Sand Wraiths to rest in the Tomb of Akhet.", MonsterType.SAND_WRAITH, null, 15, 2000, xpFor(30, 0.5),
+                "Vizier Rashid: 'The tomb's guards are dust. I need vesperite to forge the relic seals.'"),
+            QuestStep("Bring the Vizier 6 Vesperite Ore.", null, "vesperite_ore", 6, 1500, xpFor(31, 0.3),
+                "Vizier Rashid: 'Good. Now face Akhet himself in his sanctum.'"),
+            QuestStep("Slay Akhet the Sand Pharaoh in the Tomb's sanctum.", MonsterType.AKHET_THE_SAND_PHARAOH, null, 1, 4000, xpFor(35, 0.8),
+                "Vizier Rashid: 'The first relic! Akhet's gold paid the Gorek warband.'"),
+            QuestStep("Slay 15 Gorek Raiders in the Gorek Labyrinth.", MonsterType.GOREK_RAIDER, null, 15, 3500, xpFor(37, 0.6),
+                "Vizier Rashid: 'The raiders are broken. Their warden holds the second relic.'"),
+            QuestStep("Slay Vaelgor the Labyrinth Warden.", MonsterType.VAELGOR_LABYRINTH_WARDEN, null, 1, 6000, xpFor(40, 0.8),
+                "Vizier Rashid: 'Two relics! The last was given to the storm djinn of the Rift.'"),
+            QuestStep("Slay Sirocco the Storm Djinn atop the Scorchglass Rift.", MonsterType.SIROCCO_THE_STORM_DJINN, null, 1, 9000, xpFor(45, 1.0),
+                "Vizier Rashid: 'Every relic is home!'")
+        ),
+        finalRewardItemId = "viziers_sunstone_ring",
+        outro = "Vizier Rashid: 'The Sultan grants you this sunstone ring. Sunspire's gates are always open to you.'"
+    )
+
+    val all = listOf(saintsVigil, sunKingsTomb, jarlsSaga, embersOfTheCrown)
 
     fun forGiver(name: String): CityQuest? = all.firstOrNull { it.giver == name }
 

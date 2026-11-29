@@ -120,6 +120,7 @@ object NpcInteractions {
             .addLogInternal("Crier Pell: 'Hear ye! Marsh hunt of the day: every ${featured.displayName} slain gives +$pct% XP, for the next ${TownCrier.hoursUntilTomorrow(wallClockMs)}h!'")
             .addLogInternal("Crier Pell: 'Warden Brisk posts marsh bounties on the moot platform, and Odra buys bog goods at the wharf.'")
             .addLogInternal("Crier Pell: 'Murkfen Hollow lies just west of town. Mind the wisps, they lead you into deep water.'")
+            .addLogInternal("Crier Pell: 'Abbess Morwen at the Drowned Saint's shrine needs help from anyone level 20 or more.'")
     }
 
     fun sunspireCrier(state: GameWorldState, wallClockMs: Long = System.currentTimeMillis()): GameWorldState {
@@ -129,6 +130,7 @@ object NpcInteractions {
             .addLogInternal("Crier Nadim: 'Hear ye! Desert hunt of the day: every ${featured.displayName} slain gives +$pct% XP, for the next ${TownCrier.hoursUntilTomorrow(wallClockMs)}h!'")
             .addLogInternal("Crier Nadim: 'Sergeant Kasim posts desert bounties in the Sun Plaza, and Tahir trades at the caravanserai.'")
             .addLogInternal("Crier Nadim: 'The Tomb, the Labyrinth and the Scorchglass Rift all lie to the south-west. Carry water!'")
+            .addLogInternal("Crier Nadim: 'Vizier Rashid seeks a hero of level 30 or more at the Temple of the Noon Sun.'")
     }
 
     fun frostpeakCrier(state: GameWorldState, wallClockMs: Long = System.currentTimeMillis()): GameWorldState {

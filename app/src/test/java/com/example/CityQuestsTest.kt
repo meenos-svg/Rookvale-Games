@@ -23,6 +23,12 @@ class CityQuestsTest {
         assertTrue(BiomeCities.frostpeak.contains(jarl.x, jarl.y))
         assertTrue(BiomeCities.ashen.contains(varrus.x, varrus.y))
         assertTrue(f0.tileAt(jarl.x, jarl.y).walkable && f0.tileAt(varrus.x, varrus.y).walkable)
+        val morwen = giver("Abbess Morwen"); val rashid = giver("Vizier Rashid")
+        assertTrue(BiomeCities.mirewatch.contains(morwen.x, morwen.y) && f0.tileAt(morwen.x, morwen.y).walkable)
+        assertTrue(BiomeCities.sunspire.contains(rashid.x, rashid.y) && f0.tileAt(rashid.x, rashid.y).walkable)
+        assertEquals(4, CityQuests.all.size)
+        // Each chain's reward fits its level band
+        assertTrue(CityQuests.all.zipWithNext().all { (a, b) -> a.minLevel < b.minLevel })
         val monsters = WorldMaps.initialMonsters()
         for (q in CityQuests.all) {
             assertTrue(ItemCatalog.all.containsKey(q.finalRewardItemId))

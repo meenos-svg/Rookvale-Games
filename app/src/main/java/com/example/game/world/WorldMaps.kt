@@ -175,6 +175,8 @@ object WorldMaps {
             // City quest givers
             add(NpcSpot(0, 1432, 204, "Jarl Eirikr", NpcRole.DUNGEON_GUIDE))
             add(NpcSpot(0, 380, 236, "Forgelord Varrus", NpcRole.DUNGEON_GUIDE))
+            add(NpcSpot(0, 544, 627, "Abbess Morwen", NpcRole.DUNGEON_GUIDE))
+            add(NpcSpot(0, 343, 811, "Vizier Rashid", NpcRole.DUNGEON_GUIDE))
             // Dungeon guides beside each Rookvale dungeon entrance
             add(NpcSpot(0, ROOKVALE_ORIGIN_X + 86, ROOKVALE_ORIGIN_Y + 318, "Scout Bryn", NpcRole.DUNGEON_GUIDE))
             add(NpcSpot(0, ROOKVALE_ORIGIN_X + 314, ROOKVALE_ORIGIN_Y + 318, "Ranger Tamsin", NpcRole.DUNGEON_GUIDE))

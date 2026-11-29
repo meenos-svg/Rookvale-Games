@@ -54,6 +54,8 @@ object Achievements {
         Achievement("floors25", "Cartographer", "Enter 25 different dungeon floors.", "Exploring", 25, 15_000) { floorsVisited(it) },
         Achievement("contracts10", "For Hire", "Complete 10 hunt contracts.", "Quests", 10, 3_000) { NpcInteractions.huntsCompleted(it) },
         Achievement("contracts50", "Bounty Legend", "Complete 50 hunt contracts.", "Quests", 50, 15_000) { NpcInteractions.huntsCompleted(it) },
+        Achievement("saint", "Keeper of the Vigil", "Finish The Drowned Saint's Vigil.", "Quests", 1, 2_500) { if (CityQuests.isFinished(it, CityQuests.saintsVigil)) 1 else 0 },
+        Achievement("sunking", "Relic Bearer", "Finish The Sun King's Tomb.", "Quests", 1, 3_500) { if (CityQuests.isFinished(it, CityQuests.sunKingsTomb)) 1 else 0 },
         Achievement("jarl", "Saga of the North", "Finish The Jarl's Saga.", "Quests", 1, 5_000) { if (CityQuests.isFinished(it, CityQuests.jarlsSaga)) 1 else 0 },
         Achievement("crown", "Keeper of the Crown", "Finish Embers of the Old Crown.", "Quests", 1, 8_000) { if (CityQuests.isFinished(it, CityQuests.embersOfTheCrown)) 1 else 0 },
         Achievement("bestiary10", "Naturalist", "Record 10 bestiary entries with Sage Ilsa.", "Lore", 10, 3_000) { bestiaryRecorded(it) },
