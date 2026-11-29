@@ -3,10 +3,10 @@ package com.example.game.model
 /**
  * Skill trees for the three Oracle promotions (Knight, Paladin, Mage).
  *
- * - Points: one talent point every 2 levels after the promotion at Lv 20 (28 points by Lv 75).
- * - Each class has 3 branches of 5 talents (ranks 5 / 3 / 3 / 2 / 1 = 14 points per branch),
- *   so a Lv 75 hero can complete about two branches.
- * - Deeper talents unlock after spending points in the same branch (0 / 3 / 6 / 9 / 12).
+ * - Points: one talent point for every level after the promotion at Lv 20 (Lv 39 = 19, Lv 75 = 55).
+ * - Each class has 3 branches of 7 talents (ranks 5 / 3 / 3 / 2 / 1 / 3 / 3 = 20 points per branch,
+ *   60 per tree), so even a Lv 75 hero can't take everything.
+ * - Deeper talents unlock after spending points in the same branch (0 / 3 / 6 / 9 / 12 / 13 / 16).
  * - Learned ranks are saved in `npcProgress` under `talent:<id>`, so no new save columns are needed.
  * - A respec refunds every point for 100 gold per character level.
  */
@@ -51,12 +51,12 @@ data class TalentBranch(val id: String, val name: String, val theme: String, val
 data class TalentTree(val vocation: Vocation, val title: String, val branches: List<TalentBranch>)
 
 object TalentTrees {
-    const val LEVELS_PER_POINT = 2
+    const val LEVELS_PER_POINT = 1
     const val RESPEC_GOLD_PER_LEVEL = 100L
     private const val KEY_PREFIX = "talent:"
 
     /** Points that must already be spent in a branch before a talent of each tier can be learned. */
-    val TIER_UNLOCK_POINTS = intArrayOf(0, 3, 6, 9, 12)
+    val TIER_UNLOCK_POINTS = intArrayOf(0, 3, 6, 9, 12, 13, 16)
 
     private fun t(id: String, name: String, tier: Int, ranks: Int, flavor: String, vararg bonuses: Pair<TalentEffect, Double>) =
         Talent(id, name, tier, ranks, bonuses.map { TalentBonus(it.first, it.second) }, flavor)
@@ -74,7 +74,9 @@ object TalentTrees {
                     t("k_stalwart", "Stalwart", 1, 3, "A body built for the front line.", e("HP_PCT") to 3.0),
                     t("k_shield_wall", "Shield Wall", 2, 3, "Brace behind steel.", e("ARMOR") to 2.0),
                     t("k_second_wind", "Second Wind", 3, 2, "Every blow you land keeps you standing.", e("LIFESTEAL_PCT") to 1.5),
-                    t("k_unbreakable", "Unbreakable", 4, 1, "Capstone: nothing gets through.", e("HP_PCT") to 10.0, e("ARMOR") to 4.0)
+                    t("k_unbreakable", "Unbreakable", 4, 1, "Capstone: nothing gets through.", e("HP_PCT") to 10.0, e("ARMOR") to 4.0),
+                    t("k_iron_will", "Iron Will", 5, 3, "Mastery: endure what would fell others.", e("HP_PCT") to 2.0),
+                    t("k_bastion", "Bastion", 6, 3, "Mastery: a wall that walks.", e("ARMOR") to 1.0)
                 )
             ),
             TalentBranch(
@@ -84,7 +86,9 @@ object TalentTrees {
                     t("k_battle_rhythm", "Battle Rhythm", 1, 3, "Find the beat of the fight.", e("ATTACK_SPEED_PCT") to 3.0),
                     t("k_executioner", "Executioner", 2, 3, "Strike where armor is thin.", e("CRIT_CHANCE_PCT") to 3.0),
                     t("k_bloodthirst", "Bloodthirst", 3, 2, "Drink the strength of the fallen.", e("LIFESTEAL_PCT") to 2.0),
-                    t("k_berserker", "Berserker", 4, 1, "Capstone: an unstoppable storm of steel.", e("MELEE_DMG_PCT") to 7.0, e("ATTACK_SPEED_PCT") to 5.0)
+                    t("k_berserker", "Berserker", 4, 1, "Capstone: an unstoppable storm of steel.", e("MELEE_DMG_PCT") to 7.0, e("ATTACK_SPEED_PCT") to 5.0),
+                    t("k_relentless", "Relentless", 5, 3, "Mastery: never stop swinging.", e("ATTACK_SPEED_PCT") to 1.5),
+                    t("k_deep_wounds", "Deep Wounds", 6, 3, "Mastery: every crit cuts deeper.", e("CRIT_CHANCE_PCT") to 1.5)
                 )
             ),
             TalentBranch(
@@ -94,7 +98,9 @@ object TalentTrees {
                     t("k_sweeping_blows", "Sweeping Blows", 1, 3, "Wide arcs that catch the crowd.", e("PROC_POWER_PCT") to 8.0),
                     t("k_war_cry", "War Cry", 2, 3, "Fury that sharpens every edge.", e("MELEE_DMG_PCT") to 2.0),
                     t("k_cleave", "Cleave", 3, 2, "One swing, many foes.", e("PROC_TARGETS") to 1.0),
-                    t("k_warlord_cap", "Warlord", 4, 1, "Capstone: your weapon's power unleashed.", e("PROC_CHANCE_PCT") to 3.0, e("PROC_POWER_PCT") to 10.0)
+                    t("k_warlord_cap", "Warlord", 4, 1, "Capstone: your weapon's power unleashed.", e("PROC_CHANCE_PCT") to 3.0, e("PROC_POWER_PCT") to 10.0),
+                    t("k_battle_standard", "Battle Standard", 5, 3, "Mastery: your gear burns brighter.", e("PROC_POWER_PCT") to 4.0),
+                    t("k_overwhelm", "Overwhelm", 6, 3, "Mastery: effects that never let up.", e("PROC_CHANCE_PCT") to 1.0)
                 )
             )
         )
@@ -110,7 +116,9 @@ object TalentTrees {
                     t("p_piercing_shots", "Piercing Shots", 1, 3, "Heads that punch through plate.", e("DISTANCE_DMG_PCT") to 3.0),
                     t("p_rapid_fire", "Rapid Fire", 2, 3, "Nock, draw, loose, again.", e("ATTACK_SPEED_PCT") to 3.0),
                     t("p_headhunter", "Headhunter", 3, 2, "Aim for the weak spot.", e("CRIT_CHANCE_PCT") to 4.0),
-                    t("p_deadeye_cap", "Deadeye", 4, 1, "Capstone: every shot counts.", e("DISTANCE_DMG_PCT") to 10.0, e("CRIT_CHANCE_PCT") to 5.0)
+                    t("p_deadeye_cap", "Deadeye", 4, 1, "Capstone: every shot counts.", e("DISTANCE_DMG_PCT") to 10.0, e("CRIT_CHANCE_PCT") to 5.0),
+                    t("p_eagle_eye", "Eagle Eye", 5, 3, "Mastery: nothing escapes your sight.", e("HIT_CHANCE_PCT") to 1.0),
+                    t("p_kill_shot", "Kill Shot", 6, 3, "Mastery: the final arrow.", e("DISTANCE_DMG_PCT") to 1.5)
                 )
             ),
             TalentBranch(
@@ -120,7 +128,9 @@ object TalentTrees {
                     t("p_sacred_vigor", "Sacred Vigor", 1, 3, "Faith that hardens the body.", e("HP_PCT") to 3.0),
                     t("p_healing_light", "Healing Light", 2, 3, "Your healing runes shine brighter.", e("HEAL_PCT") to 8.0),
                     t("p_radiant_ward", "Radiant Ward", 3, 2, "A halo that turns blades.", e("ARMOR") to 2.0),
-                    t("p_templar", "Templar", 4, 1, "Capstone: the light protects its own.", e("HP_PCT") to 8.0, e("HEAL_PCT") to 15.0)
+                    t("p_templar", "Templar", 4, 1, "Capstone: the light protects its own.", e("HP_PCT") to 8.0, e("HEAL_PCT") to 15.0),
+                    t("p_devotion", "Devotion", 5, 3, "Mastery: faith that mends.", e("HEAL_PCT") to 4.0),
+                    t("p_aegis_of_faith", "Aegis of Faith", 6, 3, "Mastery: the light as a shield.", e("ARMOR") to 1.0)
                 )
             ),
             TalentBranch(
@@ -130,7 +140,9 @@ object TalentTrees {
                     t("p_volley", "Volley", 1, 3, "Your gear's effects trigger more often.", e("PROC_CHANCE_PCT") to 1.0),
                     t("p_burning_tips", "Burning Tips", 2, 3, "Pitch-soaked heads that flare on impact.", e("PROC_POWER_PCT") to 8.0),
                     t("p_spread_shot", "Spread Shot", 3, 2, "Effects spill onto more foes.", e("PROC_TARGETS") to 1.0),
-                    t("p_storm_of_arrows", "Storm of Arrows", 4, 1, "Capstone: blot out the sun.", e("PROC_CHANCE_PCT") to 4.0, e("ATTACK_SPEED_PCT") to 5.0)
+                    t("p_storm_of_arrows", "Storm of Arrows", 4, 1, "Capstone: blot out the sun.", e("PROC_CHANCE_PCT") to 4.0, e("ATTACK_SPEED_PCT") to 5.0),
+                    t("p_fletchers_eye", "Fletcher's Eye", 5, 3, "Mastery: waste not a single shaft.", e("AMMO_SAVE_PCT") to 4.0),
+                    t("p_barrage", "Barrage", 6, 3, "Mastery: loose faster than they can close.", e("ATTACK_SPEED_PCT") to 1.5)
                 )
             )
         )
@@ -146,7 +158,9 @@ object TalentTrees {
                     t("m_overload", "Overload", 1, 3, "Push past the safe limit.", e("CRIT_CHANCE_PCT") to 3.0),
                     t("m_searing_power", "Searing Power", 2, 3, "Spells that burn hotter.", e("MAGIC_DMG_PCT") to 3.0),
                     t("m_chain_lightning", "Chain Lightning", 3, 2, "Effects arc between foes.", e("PROC_TARGETS") to 1.0),
-                    t("m_archmage", "Archmage", 4, 1, "Capstone: mastery of destruction.", e("MAGIC_DMG_PCT") to 9.0)
+                    t("m_archmage", "Archmage", 4, 1, "Capstone: mastery of destruction.", e("MAGIC_DMG_PCT") to 9.0),
+                    t("m_ignition", "Ignition", 5, 3, "Mastery: effects that burn hotter.", e("PROC_POWER_PCT") to 4.0),
+                    t("m_annihilation", "Annihilation", 6, 3, "Mastery: power beyond the archmage.", e("MAGIC_DMG_PCT") to 1.5)
                 )
             ),
             TalentBranch(
@@ -156,7 +170,9 @@ object TalentTrees {
                     t("m_swift_incantation", "Swift Incantation", 1, 3, "Words that come quicker.", e("ATTACK_SPEED_PCT") to 3.0),
                     t("m_mana_shield", "Mana Shield", 2, 3, "A shimmer that blunts blows.", e("ARMOR") to 2.0),
                     t("m_soul_siphon", "Soul Siphon", 3, 2, "Draw life from your targets.", e("LIFESTEAL_PCT") to 2.0),
-                    t("m_ley_line", "Ley Line", 4, 1, "Capstone: tap the world's own mana.", e("MANA_COST_PCT") to 10.0, e("ATTACK_SPEED_PCT") to 5.0)
+                    t("m_ley_line", "Ley Line", 4, 1, "Capstone: tap the world's own mana.", e("MANA_COST_PCT") to 10.0, e("ATTACK_SPEED_PCT") to 5.0),
+                    t("m_clarity", "Clarity", 5, 3, "Mastery: a mind like still water.", e("MANA_COST_PCT") to 2.0),
+                    t("m_flow", "Flow", 6, 3, "Mastery: spell follows spell.", e("ATTACK_SPEED_PCT") to 1.5)
                 )
             ),
             TalentBranch(
@@ -166,7 +182,9 @@ object TalentTrees {
                     t("m_arcane_vigor", "Arcane Vigor", 1, 3, "Mana that strengthens the flesh.", e("HP_PCT") to 3.0),
                     t("m_warding_glyph", "Warding Glyph", 2, 3, "Runes etched into your robes.", e("ARMOR") to 2.0),
                     t("m_spellsurge", "Spellsurge", 3, 2, "Your gear's effects trigger more often.", e("PROC_CHANCE_PCT") to 2.0),
-                    t("m_lifebloom", "Lifebloom", 4, 1, "Capstone: life answers your call.", e("HEAL_PCT") to 20.0, e("HP_PCT") to 8.0)
+                    t("m_lifebloom", "Lifebloom", 4, 1, "Capstone: life answers your call.", e("HEAL_PCT") to 20.0, e("HP_PCT") to 8.0),
+                    t("m_renewal", "Renewal", 5, 3, "Mastery: life that keeps returning.", e("HEAL_PCT") to 4.0),
+                    t("m_stoneskin", "Stoneskin", 6, 3, "Mastery: skin like granite.", e("ARMOR") to 1.0)
                 )
             )
         )
@@ -183,9 +201,11 @@ object TalentTrees {
 
     fun key(talentId: String) = KEY_PREFIX + talentId
 
-    /** Total points earned so far: one every 2 levels after the Lv 20 promotion. Adventurers have none. */
+    /** Total points earned so far: one for every level after the Lv 20 promotion. Adventurers have none. */
     fun pointsEarned(level: Int, vocation: Vocation): Int =
-        if (treeFor(vocation) == null) 0 else ((level - ORACLE_MIN_LEVEL + 1) / LEVELS_PER_POINT).coerceAtLeast(0)
+        if (treeFor(vocation) == null) 0 else ((level - ORACLE_MIN_LEVEL) / LEVELS_PER_POINT).coerceAtLeast(0)
+
+    fun branchMaxPoints(branch: TalentBranch): Int = branch.talents.sumOf { it.maxRanks }
 
     fun rank(progress: Map<String, Int>, talentId: String): Int = progress[key(talentId)] ?: 0
 
@@ -208,7 +228,7 @@ object TalentTrees {
         val needed = TIER_UNLOCK_POINTS[talent.tier]
         val spent = pointsSpentInBranch(progress, branch)
         if (spent < needed) return "Spend $needed points in ${branch.name} first (you have $spent)."
-        if (pointsAvailable(level, vocation, progress) <= 0) return "No talent points left. You earn one every $LEVELS_PER_POINT levels."
+        if (pointsAvailable(level, vocation, progress) <= 0) return "No talent points left. You earn one every level."
         return null
     }
 

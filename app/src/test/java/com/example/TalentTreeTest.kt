@@ -25,26 +25,27 @@ class TalentTreeTest {
         for (tree in TalentTrees.all) {
             assertEquals(3, tree.branches.size)
             for (b in tree.branches) {
-                assertEquals(listOf(0, 1, 2, 3, 4), b.talents.map { it.tier })
-                assertEquals("${b.name} should hold 14 points", 14, b.talents.sumOf { it.maxRanks })
+                assertEquals(listOf(0, 1, 2, 3, 4, 5, 6), b.talents.map { it.tier })
+                assertEquals("${b.name} should hold 20 points", 20, b.talents.sumOf { it.maxRanks })
                 b.talents.forEach { t ->
                     assertTrue("duplicate id ${t.id}", ids.add(t.id))
                     assertTrue(t.bonuses.isNotEmpty())
                 }
-                // The capstone is reachable: the 4 tiers below hold at least 12 points
-                assertTrue(b.talents.take(4).sumOf { it.maxRanks } >= TalentTrees.TIER_UNLOCK_POINTS[4])
+                // Every tier is reachable from the ranks below it
+                for (tier in 1..6) assertTrue(b.talents.take(tier).sumOf { it.maxRanks } >= TalentTrees.TIER_UNLOCK_POINTS[tier])
             }
         }
         assertNull(TalentTrees.treeFor(Vocation.ADVENTURER))
     }
 
     @Test
-    fun pointsComeEveryTwoLevelsAfterThePromotion() {
+    fun pointsComeEveryLevelAfterThePromotion() {
         assertEquals(0, TalentTrees.pointsEarned(20, Vocation.KNIGHT))
         assertEquals(1, TalentTrees.pointsEarned(21, Vocation.KNIGHT))
-        assertEquals(1, TalentTrees.pointsEarned(22, Vocation.KNIGHT))
-        assertEquals(2, TalentTrees.pointsEarned(23, Vocation.KNIGHT))
-        assertEquals(28, TalentTrees.pointsEarned(75, Vocation.MAGE))
+        assertEquals(19, TalentTrees.pointsEarned(39, Vocation.KNIGHT))
+        assertEquals(55, TalentTrees.pointsEarned(75, Vocation.MAGE))
+        // Even at Lv 75 you can't take every talent (60 per tree)
+        assertTrue(TalentTrees.all.all { tree -> tree.branches.sumOf { TalentTrees.branchMaxPoints(it) } > TalentTrees.pointsEarned(75, tree.vocation) })
         assertEquals(0, TalentTrees.pointsEarned(60, Vocation.ADVENTURER))
     }
 
@@ -66,7 +67,7 @@ class TalentTreeTest {
 
     @Test
     fun youCannotSpendMorePointsThanYouHave() {
-        var s = hero(Vocation.MAGE, 26) // 3 points
+        var s = hero(Vocation.MAGE, 23) // 3 points
         repeat(10) { s = TalentEngine.learn(s, "m_arcane_focus") }
         assertEquals(3, TalentTrees.rank(s.npcProgress, "m_arcane_focus"))
         assertEquals(0, TalentTrees.pointsAvailable(s.level, s.vocation, s.npcProgress))
