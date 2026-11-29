@@ -191,6 +191,7 @@ object NpcInteractions {
             npcProgress = state.npcProgress + (HUNT_ACTIVE to 0) + (HUNT_KILLS to 0) + (HUNTS_DONE to huntsCompleted(state) + 1)
         )
         s = GameEngine.grantExperience(s, c.xpReward, s.playerX.toFloat(), s.playerY.toFloat(), nowMs)
+        s = DailyTasks.onContractDone(s)
         return s.addFloatingInternal(s.floor, s.playerX.toFloat(), s.playerY.toFloat(), "+${c.goldReward} gp", FloatingTextKind.HEAL, nowMs)
             .addLogInternal("$who: 'Contract complete!' (+${c.goldReward} gp, +${c.xpReward} XP)")
     }
@@ -253,6 +254,7 @@ object NpcInteractions {
 
         // Quest kills and achievement notices build on the bestiary progress above
         s = CityQuests.onKill(s.copy(npcProgress = progress), m.type)
+        s = DailyTasks.onKill(s, m.level, m.type.isBoss, m.type in TownCrier.featuredCreatures(wallClockMs), wallClockMs)
         s = Achievements.announceNew(s)
         progress = s.npcProgress
         val contract = activeContract(s)
@@ -279,6 +281,7 @@ object NpcInteractions {
         TempleBlessing.handleAction(state, cmd)?.let { return it }
         Achievements.handleAction(state, cmd, arg)?.let { return it }
         Waystones.handleAction(state, cmd, arg, nowMs)?.let { return it }
+        DailyTasks.handleAction(state, cmd, arg, nowMs)?.let { return it }
         return when (cmd) {
             "hunt_accept" -> acceptContract(state, arg)
             "hunt_abandon" -> abandonContract(state)

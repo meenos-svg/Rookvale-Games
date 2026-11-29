@@ -222,7 +222,7 @@ object CraftingAndMiningEngine {
         } else ""
 
         val depleteSuffix = if (newCharges == 0) " Vein depleted." else ""
-        return next.addLogInternal("Mined ${actualYield}x ${oreDef.name} with ${pickaxe.name} (Mining ${next.skills.mining.level}).$wormNote$depleteSuffix")
+        return DailyTasks.onMined(next).addLogInternal("Mined ${actualYield}x ${oreDef.name} with ${pickaxe.name} (Mining ${next.skills.mining.level}).$wormNote$depleteSuffix")
     }
 
     fun regenerateOreNodesTick(state: GameWorldState): GameWorldState {
