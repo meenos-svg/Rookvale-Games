@@ -35,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -247,7 +248,8 @@ fun SlideUpGamePanel(
                     ActivePanel.EQUIPMENT -> EquipmentPanelContent(
                         state = state,
                         onUnequipSlot = onUnequipSlot,
-                        onInspectItem = { inspectedItem = it }
+                        onInspectItem = { inspectedItem = it },
+                        onAction = onNpcAction
                     )
                     ActivePanel.BACKPACK -> BackpackPanelContent(
                         state = state,
@@ -388,11 +390,12 @@ fun SlideUpGamePanel(
 private fun EquipmentPanelContent(
     state: GameWorldState,
     onUnequipSlot: (EquipmentSlot) -> Unit,
-    onInspectItem: (InspectedItemRequest) -> Unit
+    onInspectItem: (InspectedItemRequest) -> Unit,
+    onAction: (String) -> Unit = {}
 ) {
     val eq = state.equipment
     val weapon = eq.weaponDef()
-    val weaponAtk = (weapon?.attack ?: 6) + eq.totalAccessoryAttackBonus()
+    val weaponAtk = (weapon?.let { eq.upgradedAttack(it) } ?: 6) + eq.totalAccessoryAttackBonus()
     val speedTxt = weapon?.speedLabel() ?: "1.0s"
     val isTwoHanded = state.isUsingTwoHandedWeapon()
     val dodgePct = (state.shieldDodgeChance(isRanged = false) * 100).toInt()
@@ -423,7 +426,10 @@ private fun EquipmentPanelContent(
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth().padding(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()))
+            .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         Row(
@@ -508,26 +514,27 @@ private fun EquipmentPanelContent(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    EquipSlotBox(EquipmentSlot.AMULET, eq.amuletId, null, null, inspectOrUnequip, Modifier.weight(1f))
-                    EquipSlotBox(EquipmentSlot.HELMET, eq.helmetId, null, null, inspectOrUnequip, Modifier.weight(1f))
+                    EquipSlotBox(EquipmentSlot.AMULET, eq.amuletId, null, null, inspectOrUnequip, Modifier.weight(1f), upgradeLevel = eq.upgradeOf(eq.amuletId))
+                    EquipSlotBox(EquipmentSlot.HELMET, eq.helmetId, null, null, inspectOrUnequip, Modifier.weight(1f), upgradeLevel = eq.upgradeOf(eq.helmetId))
                     EquipSlotBox(EquipmentSlot.AMMO, eq.ammoId, state.activeAmmoCount(), null, inspectOrUnequip, Modifier.weight(1f))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    EquipSlotBox(EquipmentSlot.WEAPON, eq.weaponId, null, null, inspectOrUnequip, Modifier.weight(1f))
-                    EquipSlotBox(EquipmentSlot.ARMOR, eq.armorId, null, null, inspectOrUnequip, Modifier.weight(1f))
+                    EquipSlotBox(EquipmentSlot.WEAPON, eq.weaponId, null, null, inspectOrUnequip, Modifier.weight(1f), upgradeLevel = eq.upgradeOf(eq.weaponId))
+                    EquipSlotBox(EquipmentSlot.ARMOR, eq.armorId, null, null, inspectOrUnequip, Modifier.weight(1f), upgradeLevel = eq.upgradeOf(eq.armorId))
                     EquipSlotBox(
                         slot = EquipmentSlot.SHIELD,
                         itemId = eq.shieldId,
                         ammoCount = null,
                         lockedLabel = if (isTwoHanded) "2H Occupied" else null,
                         onTapEquipped = inspectOrUnequip,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        upgradeLevel = eq.upgradeOf(eq.shieldId)
                     )
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    EquipSlotBox(EquipmentSlot.RING, eq.ringId, null, null, inspectOrUnequip, Modifier.weight(1f))
-                    EquipSlotBox(EquipmentSlot.LEGS, eq.legsId, null, null, inspectOrUnequip, Modifier.weight(1f))
-                    EquipSlotBox(EquipmentSlot.BOOTS, eq.bootsId, null, null, inspectOrUnequip, Modifier.weight(1f))
+                    EquipSlotBox(EquipmentSlot.RING, eq.ringId, null, null, inspectOrUnequip, Modifier.weight(1f), upgradeLevel = eq.upgradeOf(eq.ringId))
+                    EquipSlotBox(EquipmentSlot.LEGS, eq.legsId, null, null, inspectOrUnequip, Modifier.weight(1f), upgradeLevel = eq.upgradeOf(eq.legsId))
+                    EquipSlotBox(EquipmentSlot.BOOTS, eq.bootsId, null, null, inspectOrUnequip, Modifier.weight(1f), upgradeLevel = eq.upgradeOf(eq.bootsId))
                 }
             }
         }
@@ -545,6 +552,60 @@ private fun EquipmentPanelContent(
             style = MaterialTheme.typography.labelSmall,
             color = if (isTwoHanded || offVocPenalty) TorchAmber else ParchmentMuted
         )
+        GearUpgradeCard(state, onAction)
+    }
+}
+
+/** Upgrade worn gear +1..+5 for gold and ore (towns only). */
+@Composable
+private fun GearUpgradeCard(state: GameWorldState, onAction: (String) -> Unit) {
+    val offers = com.example.game.engine.GearUpgrades.offers(state)
+    val inTown = com.example.game.engine.GearUpgrades.inTown(state)
+    Surface(
+        color = StoneSurface,
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, TorchGold.copy(alpha = 0.55f)),
+        modifier = Modifier.fillMaxWidth().testTag("gear_upgrade_card")
+    ) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Upgrade Gear", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = TorchGold)
+            Text(
+                if (inTown) "Each + adds 8% to the item's ATK, ARM or DEF. Failed +4/+5 tries drop one level."
+                else "Go to any town to upgrade. Each + adds 8% to the item's ATK, ARM or DEF.",
+                style = MaterialTheme.typography.labelSmall, color = ParchmentMuted
+            )
+            if (offers.isEmpty()) {
+                Text("Wear a weapon, shield or armor piece to upgrade it.", style = MaterialTheme.typography.labelSmall, color = ParchmentMuted)
+            }
+            offers.forEach { o ->
+                val have = com.example.game.engine.GearUpgrades.oreAvailable(state, o.oreId)
+                val oreName = ItemCatalog.get(o.oreId).name
+                val canPay = state.gold + state.bankGold >= o.gold && have >= o.oreCount
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            if (o.level > 0) "${o.def.name} +${o.level}" else o.def.name,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = ParchmentLight, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            if (o.maxed) "Fully upgraded (+5)"
+                            else "${String.format(Locale.US, "%,d", o.gold)} gp • ${o.oreCount} $oreName ($have) • ${(o.chance * 100).toInt()}%",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (o.maxed) TorchGold else if (canPay) ParchmentMuted else HealthCrimson,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (!o.maxed) {
+                        OutlinedButton(
+                            onClick = { onAction("upgrade:${o.slot.name}") },
+                            enabled = inTown && canPay,
+                            modifier = Modifier.height(44.dp).testTag("upgrade_${o.slot.name.lowercase()}")
+                        ) { Text("+${o.level + 1}", color = if (inTown && canPay) TorchGold else ParchmentMuted) }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -555,7 +616,8 @@ private fun EquipSlotBox(
     ammoCount: Int?,
     lockedLabel: String?,
     onTapEquipped: (EquipmentSlot, String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    upgradeLevel: Int = 0
 ) {
     val def = itemId?.let { ItemCatalog.get(it) }
     val isLocked = lockedLabel != null && def == null
@@ -603,7 +665,7 @@ private fun EquipSlotBox(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = def?.name ?: lockedLabel ?: "Empty",
+                    text = def?.let { if (upgradeLevel > 0) "${it.name} +$upgradeLevel" else it.name } ?: lockedLabel ?: "Empty",
                     style = MaterialTheme.typography.labelSmall,
                     color = when {
                         def != null -> ParchmentLight
