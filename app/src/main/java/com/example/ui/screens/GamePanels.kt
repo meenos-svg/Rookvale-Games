@@ -253,7 +253,7 @@ fun SlideUpGamePanel(
                         onBindRune = onBindRune,
                         onInspectItem = { inspectedItem = it }
                     )
-                    ActivePanel.SKILLS -> SkillsAndTalentsContent(state = state, skills = { SkillsPanelContent(state) }, onAction = onNpcAction)
+                    ActivePanel.SKILLS -> SkillsAndTalentsContent(state = state, skills = { SkillsPanelContent(state, onNpcAction) }, onAction = onNpcAction)
                     ActivePanel.DEPOT -> DepotPanelContent(
                         state = state,
                         onDepositItem = onDepositItem,
@@ -950,8 +950,34 @@ private fun ExperienceChartSection(level: Int) {
     }
 }
 
+/** Blessing status, with a buy button while standing next to a temple priest. */
 @Composable
-private fun SkillsPanelContent(state: GameWorldState) {
+private fun BlessingRow(state: GameWorldState, onAction: (String) -> Unit) {
+    val blessed = com.example.game.engine.TempleBlessing.isBlessed(state)
+    val near = com.example.game.engine.TempleBlessing.nearPriest(state)
+    val cost = com.example.game.engine.TempleBlessing.cost(state.level)
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                if (blessed) "✦ Blessed" else "No blessing",
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = if (blessed) TorchGold else ParchmentMuted
+            )
+            Text(
+                if (blessed) "Your next death costs 5% instead of 10%." else "Buy one from any temple priest: halves your next death's loss.",
+                style = MaterialTheme.typography.labelSmall, color = ParchmentMuted
+            )
+        }
+        if (!blessed && near) {
+            OutlinedButton(onClick = { onAction("buy_blessing") }, modifier = Modifier.testTag("buy_blessing")) {
+                Text("Bless ($cost g)", color = TorchGold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SkillsPanelContent(state: GameWorldState, onAction: (String) -> Unit = {}) {
     val meleeMult = String.format(Locale.US, "x%.2f DMG", state.attackSkillMultiplier(state.skills.melee.level))
     val distMult = String.format(Locale.US, "x%.2f DMG", state.attackSkillMultiplier(state.skills.distance.level))
     val magicMult = String.format(Locale.US, "x%.2f MAG", state.magicSkillMultiplier())
@@ -984,6 +1010,7 @@ private fun SkillsPanelContent(state: GameWorldState) {
                         style = MaterialTheme.typography.labelSmall, color = ExpEmerald
                     )
                     ExperienceChartSection(state.level)
+                    BlessingRow(state, onAction)
                     if (state.vocation == Vocation.ADVENTURER) {
                         Text(
                             text = if (state.level >= ORACLE_MIN_LEVEL) {

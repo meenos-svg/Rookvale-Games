@@ -3051,7 +3051,9 @@ object GameEngine {
                 deathReport = null
             )
         }
-        val xpLost = (state.xp * 0.10).toLong()
+        val blessed = TempleBlessing.isBlessed(state)
+        val lossFraction = if (blessed) TempleBlessing.BLESSED_LOSS else 0.10
+        val xpLost = (state.xp * lossFraction).toLong()
         val newXp = (state.xp - xpLost).coerceAtLeast(0L)
         var newLevel = state.level
         while (newLevel > 1 && newXp < state.xpForLevel(newLevel)) newLevel--
@@ -3063,8 +3065,8 @@ object GameEngine {
         val newMaxCap = GameWorldState.maxCapForLevel(newLevel, state.vocation)
 
         fun penalizeSkill(sp: SkillProgress): SkillProgress {
-            if (sp.level <= 10) return sp.copy(points = sp.points * 0.90)
-            val lostPts = sp.requiredPointsForNext() * 0.10
+            if (sp.level <= 10) return sp.copy(points = sp.points * (1.0 - lossFraction))
+            val lostPts = sp.requiredPointsForNext() * lossFraction
             return if (sp.points >= lostPts) sp.copy(points = sp.points - lostPts)
             else {
                 val prev = SkillProgress(sp.level - 1, 0.0)
@@ -3072,8 +3074,8 @@ object GameEngine {
             }
         }
         fun penalizeMagicSkill(sp: SkillProgress): SkillProgress {
-            if (sp.level <= 1) return sp.copy(points = sp.points * 0.90)
-            val lostPts = sp.requiredMagicXpForNext() * 0.10
+            if (sp.level <= 1) return sp.copy(points = sp.points * (1.0 - lossFraction))
+            val lostPts = sp.requiredMagicXpForNext() * lossFraction
             return if (sp.points >= lostPts) sp.copy(points = sp.points - lostPts)
             else {
                 val prev = SkillProgress((sp.level - 1).coerceAtLeast(1), 0.0)
@@ -3150,7 +3152,8 @@ object GameEngine {
             longRangeWaypoints = emptyList(),
             activePanel = ActivePanel.NONE,
             deathReport = DeathReport(xpLost, state.floor, state.playerX, state.playerY, droppedCount, droppedGold, safeBankGold)
-        ).addLogInternal("You died! Lost $xpLost XP (-10%). Tool Bag stayed strapped.$reaperNote$goldDropNote")
+        ).let { if (blessed) it.copy(npcProgress = it.npcProgress - TempleBlessing.KEY) else it }
+            .addLogInternal("You died! Lost $xpLost XP (-${(lossFraction * 100).toInt()}%${if (blessed) ", your blessing softened the blow and is now spent" else ""}). Tool Bag stayed strapped.$reaperNote$goldDropNote")
     }
 
     internal fun grantExperience(state: GameWorldState, xpGain: Long, fx: Float, fy: Float, nowMs: Long): GameWorldState {
@@ -4442,6 +4445,7 @@ object GameEngine {
             .addFloatingInternal(state.floor, state.playerX.toFloat(), state.playerY.toFloat(), "BLESSED!", FloatingTextKind.HEAL, nowMs)
             .queuePlayerFx("BLESSED!", FloatingTextKind.HEAL, PlayerActionState.HEALING)
             .addLogInternal("Brother Alden: 'May the light of Rookvale restore your body and spirit.'")
+            .let { s -> if (TempleBlessing.isBlessed(s)) s.addLogInternal("You already carry a blessing.") else s.addLogInternal("A blessing halves what you lose on your next death: ${TempleBlessing.cost(s.level)} gold. Open Skills to buy it while you stand here.") }
     }
 
     private fun setWalkPathToAdjacent(
