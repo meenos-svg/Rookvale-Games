@@ -63,7 +63,7 @@ object Achievements {
         Achievement("fishing50", "Master Angler", "Reach Fishing 50.", "Skills", 50, 6_000) { it.skills.fishing.level },
         Achievement("mining50", "Master Miner", "Reach Mining 50.", "Skills", 50, 6_000) { it.skills.mining.level },
         Achievement("weapon60", "Weapon Master", "Reach 60 in Sword, Axe, Club, Distance or Magic.", "Skills", 60, 12_000) { bestWeaponSkill(it) },
-        Achievement("talents", "Fully Trained", "Spend 28 talent points.", "Skills", 28, 10_000) { TalentTrees.pointsSpent(it.npcProgress, it.vocation) }
+        Achievement("talents", "Fully Trained", "Spend 55 talent points.", "Skills", 55, 15_000) { TalentTrees.pointsSpent(it.npcProgress, it.vocation) }
     )
 
     fun key(a: Achievement) = "ach:${a.id}"

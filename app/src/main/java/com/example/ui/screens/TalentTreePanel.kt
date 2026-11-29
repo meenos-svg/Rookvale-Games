@@ -102,7 +102,7 @@ fun TalentTreeContent(state: GameWorldState, onAction: (String) -> Unit) {
             Spacer(Modifier.height(8.dp))
             Text(
                 "Reach Level $ORACLE_MIN_LEVEL and choose Knight, Paladin or Mage at the Oracle to unlock your skill tree. " +
-                    "You then earn a talent point every ${TalentTrees.LEVELS_PER_POINT} levels.",
+                    "You then earn a talent point every level.",
                 color = ParchmentMuted, textAlign = TextAlign.Center
             )
         }
@@ -152,7 +152,7 @@ fun TalentTreeContent(state: GameWorldState, onAction: (String) -> Unit) {
                     ) {
                         Column(Modifier.padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(b.name, color = if (selected) c else ParchmentLight, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, textAlign = TextAlign.Center)
-                            Text("$inBranch/14", color = ParchmentMuted, fontSize = 11.sp)
+                            Text("$inBranch/${TalentTrees.branchMaxPoints(b)}", color = ParchmentMuted, fontSize = 11.sp)
                         }
                     }
                 }
