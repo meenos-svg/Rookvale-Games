@@ -305,7 +305,7 @@ object GameEngine {
             xp = maxOf(save.xp, ExperienceChart.totalXpForLevel(save.level)),
             hp = loadedHp,
             maxHp = save.maxHp,
-            mp = save.mp.coerceIn(0, save.maxMp),
+            mp = save.mp.coerceIn(0, save.maxMp + save.equipment.totalBonusMaxMp()),
             maxMp = save.maxMp,
             soul = save.soul,
             maxSoul = save.maxSoul,
@@ -529,6 +529,12 @@ object GameEngine {
         // 3. Temple Altar
         if (tile == TileType.TEMPLE_ALTAR) {
             return if (dist <= 2) blessAtTemple(baseState, nowMs) else setWalkPathToAdjacent(baseState, tx, ty, remotePlayersOnFloor)
+        }
+
+        // 3b. Town waystones (fast travel)
+        if (tile == TileType.WAYSTONE && baseState.floor == 0) {
+            val w = Waystones.at(tx, ty)
+            if (w != null) return if (dist <= 2) Waystones.touch(baseState, w, nowMs) else setWalkPathToAdjacent(baseState, tx, ty, remotePlayersOnFloor)
         }
 
         // 4. Depot Chest & Deep Outpost Mini-Depot
@@ -3794,6 +3800,17 @@ object GameEngine {
         nowMs: Long = 0L
     ): GameWorldState {
         if (!state.isAdmin) return state
+        val next = relocatePlayer(state, targetFloor, targetX, targetY, nowMs)
+        val cleanLabel = destinationLabel?.trim()?.take(40)?.ifBlank { null }
+        val logLocation = cleanLabel ?: "Floor ${next.floor} (${next.playerX}, ${next.playerY})"
+        return next
+            .copy(hp = next.effectiveMaxHp())
+            .addFloatingInternal(next.floor, next.playerX.toFloat(), next.playerY.toFloat(), "WARPED!", FloatingTextKind.SKILL_UP, nowMs)
+            .addLogInternal("Admin warped to $logLocation (F${next.floor}: ${next.playerX}, ${next.playerY}).")
+    }
+
+    /** Moves the hero to the nearest open tile at a destination (used by admin warps and waystones). */
+    fun relocatePlayer(state: GameWorldState, targetFloor: Int, targetX: Int, targetY: Int, nowMs: Long): GameWorldState {
         val validFloor = if (WorldMaps.floors.containsKey(targetFloor)) targetFloor else 0
         val floorMap = WorldMaps.getFloor(validFloor)
         val clampedX = targetX.coerceIn(0, (floorMap.width - 1).coerceAtLeast(0))
@@ -3811,8 +3828,6 @@ object GameEngine {
         val clearedMonsters = state.monsters.map { m ->
             if (m.targetPlayerId == localId) m.copy(targetPlayerId = null, pendingAoeTiles = emptyList()) else m
         }
-        val cleanLabel = destinationLabel?.trim()?.take(40)?.ifBlank { null }
-        val logLocation = cleanLabel ?: "Floor $validFloor ($landX, $landY)"
 
         val next = state.copy(
             floor = validFloor,
@@ -3831,9 +3846,6 @@ object GameEngine {
             floorWarningBanner = null
         )
         return next
-            .copy(hp = next.effectiveMaxHp())
-            .addFloatingInternal(validFloor, landX.toFloat(), landY.toFloat(), "WARPED!", FloatingTextKind.SKILL_UP, nowMs)
-            .addLogInternal("Admin warped to $logLocation (F$validFloor: $landX, $landY).")
     }
 
     /**

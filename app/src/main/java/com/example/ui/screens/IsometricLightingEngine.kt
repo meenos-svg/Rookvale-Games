@@ -478,6 +478,19 @@ object IsometricLightingEngine {
                     priority = ScenePointLight.PRIORITY_TORCH_OR_RUNE
                 )
             )
+            TileType.WAYSTONE -> outLights.add(
+                ScenePointLight(
+                    screenX = cx,
+                    screenY = cy - unitH * 1.2f,
+                    radiusPx = unitW * 1.6f,
+                    coreColor = Color(0xFFCFFBFF),
+                    outerColor = Color(0xFF3FD8F0),
+                    intensity = 0.75f,
+                    flickerSeed = seed,
+                    isArcane = true,
+                    priority = ScenePointLight.PRIORITY_TORCH_OR_RUNE
+                )
+            )
             TileType.CRYSTAL_PILLAR -> outLights.add(
                 ScenePointLight(
                     screenX = cx,

@@ -274,6 +274,7 @@ object IsometricTileDrawer {
         TileType.CRATE_BARREL,
         TileType.BOOKSHELF,
         TileType.CRYSTAL_PILLAR,
+        TileType.WAYSTONE,
         TileType.TEMPLE_PEW,
         TileType.WEAPON_RACK,
         TileType.MOORED_BOAT,
@@ -595,6 +596,7 @@ object IsometricTileDrawer {
                 else -> TileType.WOOD_PLANK_FLOOR
             }
             TileType.TEMPLE_ALTAR, TileType.TEMPLE_PEW, TileType.TEMPLE_WALL -> TileType.TEMPLE_FLOOR
+            TileType.WAYSTONE -> TileType.COBBLESTONE
             TileType.RUNECRAFTING_TABLE, TileType.BOOKSHELF, TileType.CRYSTAL_PILLAR -> when {
                 tx in 1416..1434 && ty in 574..587 -> TileType.ARCANE_FLOOR
                 tx in 1388..1404 && ty in 574..587 -> TileType.TEMPLE_FLOOR
@@ -1333,6 +1335,25 @@ object IsometricTileDrawer {
                         scope.drawCircle(shelfColors[(i + 2) and 3], 2.2f, Offset(cx + (i - 1.5f) * 4.5f, cy - unitH * 0.76f))
                     }
                 }
+            }
+            TileType.WAYSTONE -> {
+                // Grey standing stone on a plinth with glowing cyan runes and a floating spark
+                drawRotatedPrism(
+                    scope, path, cam, cx, cy, fracU = 0.56f, fracV = 0.56f, heightPx = unitH * 0.18f,
+                    topColor = Color(0xFF8A8A92), faceXColor = Color(0xFF55555E), faceYColor = Color(0xFF6A6A74),
+                    quality = quality, isOverland = isOverland
+                )
+                drawRotatedPrism(
+                    scope, path, cam, cx, cy, fracU = 0.30f, fracV = 0.26f, heightPx = unitH * 1.05f, baseZ = unitH * 0.18f,
+                    topColor = Color(0xFFB8BCC6), faceXColor = Color(0xFF6E727C), faceYColor = Color(0xFF8C909A),
+                    quality = quality, isOverland = isOverland
+                )
+                for (k in 0..2) scope.drawCircle(Color(0xFF6FF3FF), 1.6f, Offset(cx - 2f + k * 2f, cy - unitH * (0.45f + k * 0.22f)))
+                val spark = Offset(cx, cy - unitH * (1.42f + 0.06f * sin(nowMs * 0.004).toFloat()))
+                if (quality.lightingMode != LightingDetailMode.OFF) {
+                    scope.drawCircle(Color(0x556FF3FF), unitH * 0.34f, spark)
+                }
+                scope.drawCircle(Color(0xFFCFFBFF), 3.2f, spark)
             }
             TileType.CRYSTAL_PILLAR -> {
                 drawRotatedPrism(

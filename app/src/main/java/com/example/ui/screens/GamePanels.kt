@@ -163,6 +163,7 @@ fun SlideUpGamePanel(
         ActivePanel.SHOP -> VendorCatalog.vendor(state.activeShopId)?.title ?: stringResource(R.string.panel_shop)
         ActivePanel.HUNT_BOARD -> com.example.game.engine.HuntBoards.fromPanelId(state.activeShopId).title
         ActivePanel.BESTIARY -> "Sage Ilsa's Bestiary"
+        ActivePanel.WAYSTONE -> "Waystone Travel"
         ActivePanel.FURNACE -> "Smelting Furnace"
         ActivePanel.ANVIL -> "Blacksmith Anvil"
         ActivePanel.FLETCHING_BENCH -> "Fletching Workbench"
@@ -362,6 +363,7 @@ fun SlideUpGamePanel(
                     )
                     ActivePanel.HUNT_BOARD -> HuntBoardContent(state = state, onAction = onNpcAction)
                     ActivePanel.BESTIARY -> BestiaryContent(state = state, onAction = onNpcAction)
+                    ActivePanel.WAYSTONE -> WaystoneContent(state = state, onAction = onNpcAction)
                     ActivePanel.ORACLE, ActivePanel.NONE -> Unit
                 }
             }
@@ -912,6 +914,48 @@ private fun BackpackPanelContent(
                                 )
                             }
                         )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Waystone travel list: every town, unlocked ones can be travelled to for a fee. */
+@Composable
+private fun WaystoneContent(state: GameWorldState, onAction: (String) -> Unit) {
+    val ws = com.example.game.engine.Waystones
+    val here = ws.nearby(state)
+    val fee = ws.fee(state.level)
+    LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("waystone_panel")) {
+        item {
+            Text(
+                "${ws.unlocked(state).size}/${ws.all.size} waystones unlocked • travel costs $fee gold",
+                style = MaterialTheme.typography.labelMedium, color = TorchGold
+            )
+            Text("Touch a town's waystone once to add it to this list.", style = MaterialTheme.typography.labelSmall, color = ParchmentMuted)
+        }
+        ws.all.forEach { w ->
+            item {
+                val open = ws.isUnlocked(state, w)
+                val isHere = w == here
+                Surface(
+                    color = StoneSurface, shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, if (isHere) TorchGold else if (open) ExpEmerald.copy(alpha = 0.6f) else StoneBorderLight),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(w.town, color = if (open) ParchmentLight else ParchmentMuted, fontWeight = FontWeight.Bold)
+                            Text(if (isHere) "You are here" else if (open) "Unlocked" else "Not yet found", style = MaterialTheme.typography.labelSmall, color = ParchmentMuted)
+                        }
+                        if (open && !isHere) {
+                            OutlinedButton(
+                                onClick = { onAction("waystone_travel:${w.id}") },
+                                enabled = here != null && state.gold >= fee,
+                                modifier = Modifier.testTag("waystone_go_${w.id}")
+                            ) { Text("Travel", color = TorchGold) }
+                        }
                     }
                 }
             }

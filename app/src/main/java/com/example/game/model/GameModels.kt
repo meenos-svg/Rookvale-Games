@@ -729,6 +729,8 @@ enum class TileType(val walkable: Boolean, val blocksSight: Boolean = false) {
     CRATE_BARREL(false),
     BOOKSHELF(false),
     CRYSTAL_PILLAR(false),
+    /** Glowing travel stone in every town: touch it to unlock, tap it to travel. */
+    WAYSTONE(false),
     TEMPLE_PEW(false),
     WEAPON_RACK(false),
     MOORED_BOAT(false),
@@ -1834,7 +1836,8 @@ enum class ActivePanel {
     BIOME_STALL,
     RECIPE_CODEX,
     HUNT_BOARD,
-    BESTIARY
+    BESTIARY,
+    WAYSTONE
 }
 
 const val DEFAULT_TIME_OF_DAY_HOURS: Float = 19.5f

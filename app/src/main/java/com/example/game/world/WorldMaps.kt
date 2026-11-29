@@ -293,6 +293,7 @@ object WorldMaps {
             add(LandmarkLabel(0, 375, 765, "OASIS FISHING (SANDWORMS)"))
             add(LandmarkLabel(0, 1364, 183, "ICE FISHING (GLOWWORMS)"))
             add(LandmarkLabel(0, 362, 259, "QUENCH POOL FISHING (EMBERWORMS)"))
+            com.example.game.engine.Waystones.all.forEach { add(LandmarkLabel(0, it.x, it.y, "WAYSTONE")) }
             ContinentalDungeonGenerator.generatedDungeons.forEach { d ->
                 add(d.descentLandmark)
                 addAll(d.areaLandmarks)
@@ -1119,6 +1120,7 @@ object WorldMaps {
         grid.set(158, 179, TileType.DEPOT_CHEST)
         grid.set(158, 182, TileType.DEPOT_CHEST)
         grid.set(158, 185, TileType.DEPOT_CHEST)
+        grid.set(161, 181, TileType.WAYSTONE) // Rookvale waystone (fast travel), by the Depot Hall
         grid.set(161, 178, TileType.SHOP_COUNTER)
         grid.set(162, 177, TileType.BOOKSHELF)
         grid.set(161, 186, TileType.CRATE_BARREL)
