@@ -84,6 +84,7 @@ fun SettingsPanelContent(
     onSelectGraphicsQuality: (GraphicsQuality) -> Unit,
     onToggleMinimap: (Boolean) -> Unit,
     onToggleFpsCounter: (Boolean) -> Unit,
+    onSetFpsCap: (Int) -> Unit = {},
     onToggleWeatherEffects: (Boolean) -> Unit = {},
     showCombatTextSection: Boolean = false,
     onToggleDamageNumbers: (Boolean) -> Unit = {},
@@ -243,6 +244,30 @@ fun SettingsPanelContent(
             onCheckedChange = onToggleMinimap,
             testTag = "settings_toggle_minimap"
         )
+
+        // Frame-rate cap (tap to cycle 60 -> 30 -> Max)
+        val capLabel = when (displaySettings.fpsCap) { 30 -> "30 FPS"; 0 -> "Max"; else -> "60 FPS" }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                    val caps = com.example.game.model.DisplaySettings.FPS_CAPS
+                    val order = listOf(60, 30, 0)
+                    val next = order[(order.indexOf(displaySettings.fpsCap).coerceAtLeast(0) + 1) % order.size]
+                    if (next in caps) onSetFpsCap(next)
+                }
+                .padding(vertical = 6.dp)
+                .testTag("settings_fps_cap"),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Frame Rate Limit", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = ParchmentLight)
+                Text("60 is smooth and keeps the phone cool. 30 saves the most battery. Tap to change.", style = MaterialTheme.typography.labelSmall, color = ParchmentMuted)
+            }
+            Surface(color = StoneElevated, shape = RoundedCornerShape(6.dp), border = BorderStroke(1.dp, TorchGold.copy(alpha = 0.7f))) {
+                Text(capLabel, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = TorchGold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+            }
+        }
 
         SettingsToggleRow(
             icon = Icons.Default.Speed,
@@ -430,6 +455,7 @@ fun TitleSettingsDialog(
     onSelectGraphicsQuality: (GraphicsQuality) -> Unit,
     onToggleMinimap: (Boolean) -> Unit,
     onToggleFpsCounter: (Boolean) -> Unit,
+    onSetFpsCap: (Int) -> Unit = {},
     onToggleWeatherEffects: (Boolean) -> Unit = {},
     onDismiss: () -> Unit
 ) {
@@ -486,6 +512,7 @@ fun TitleSettingsDialog(
                     onSelectGraphicsQuality = onSelectGraphicsQuality,
                     onToggleMinimap = onToggleMinimap,
                     onToggleFpsCounter = onToggleFpsCounter,
+                    onSetFpsCap = onSetFpsCap,
                     onToggleWeatherEffects = onToggleWeatherEffects
                 )
             }
