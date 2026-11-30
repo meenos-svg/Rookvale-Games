@@ -55,6 +55,9 @@ android {
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
+      // The shipped APK is this variant (no release keystore in CI). A debuggable app runs Compose and
+      // the game loop with Android's optimizations turned off, which made the game lag on testers' phones.
+      isDebuggable = false
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
