@@ -37,11 +37,18 @@ class MainActivity : ComponentActivity() {
                 val screen by gameViewModel.screen.collectAsStateWithLifecycle()
                 val savedSlots by gameViewModel.savedSlots.collectAsStateWithLifecycle()
                 val world by gameViewModel.world.collectAsStateWithLifecycle()
-                val mpState by gameViewModel.multiplayerState.collectAsStateWithLifecycle()
+                // The HUD gets multiplayer updates at most 4x/sec; the world view reads live positions itself
+                val mpState by gameViewModel.hudMultiplayerState.collectAsStateWithLifecycle()
                 val saveBanner by gameViewModel.saveBanner.collectAsStateWithLifecycle()
                 val updateState by gameViewModel.updateState.collectAsStateWithLifecycle()
                 val cloudAuthState by gameViewModel.cloudAuthState.collectAsStateWithLifecycle()
                 val displaySettings by gameViewModel.displaySettings.collectAsStateWithLifecycle()
+                // Ask 90/120 Hz screens to run at 60 Hz unless the player picked "Max" (less heat and battery)
+                androidx.compose.runtime.LaunchedEffect(displaySettings.fpsCap) {
+                    val attrs = window.attributes
+                    attrs.preferredRefreshRate = if (displaySettings.fpsCap == 0) 0f else 60f
+                    window.attributes = attrs
+                }
                 val adminAuditState by gameViewModel.adminAuditState.collectAsStateWithLifecycle()
                 val tradeSession by gameViewModel.tradeSession.collectAsStateWithLifecycle()
                 val party by gameViewModel.party.collectAsStateWithLifecycle()
@@ -57,6 +64,7 @@ class MainActivity : ComponentActivity() {
                             onSelectGraphicsQuality = gameViewModel::setGraphicsQuality,
                             onToggleMinimapSetting = gameViewModel::setShowMinimap,
                             onToggleFpsCounter = gameViewModel::setShowFpsCounter,
+                            onSetFpsCap = gameViewModel::setFpsCap,
                             onToggleWeatherEffects = gameViewModel::setShowWeatherEffects,
                             onDownloadUpdate = { url -> openReleaseInBrowser(url) },
                             onDismissUpdate = gameViewModel::dismissUpdateBanner,
@@ -86,6 +94,8 @@ class MainActivity : ComponentActivity() {
                         GameScreen(
                             state = world,
                             multiplayerState = mpState,
+                            liveRemotePlayers = gameViewModel::liveRemotePlayers,
+                            onSustainedLowFps = gameViewModel::onSustainedLowFps,
                             displaySettings = displaySettings,
                             saveBanner = saveBanner,
                             onTileTapped = gameViewModel::onTileTapped,
@@ -107,6 +117,7 @@ class MainActivity : ComponentActivity() {
                             onSelectGraphicsQuality = gameViewModel::setGraphicsQuality,
                             onToggleMinimapSetting = gameViewModel::setShowMinimap,
                             onToggleFpsCounter = gameViewModel::setShowFpsCounter,
+                            onSetFpsCap = gameViewModel::setFpsCap,
                             onToggleWeatherEffects = gameViewModel::setShowWeatherEffects,
                             onToggleDamageNumbers = gameViewModel::setShowDamageNumbers,
                             onToggleHealingTicks = gameViewModel::setShowHealingTicks,

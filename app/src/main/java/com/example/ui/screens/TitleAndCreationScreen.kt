@@ -117,6 +117,7 @@ fun TitleAndCreationScreen(
     onSelectGraphicsQuality: (GraphicsQuality) -> Unit = {},
     onToggleMinimapSetting: (Boolean) -> Unit = {},
     onToggleFpsCounter: (Boolean) -> Unit = {},
+    onSetFpsCap: (Int) -> Unit = {},
     onToggleWeatherEffects: (Boolean) -> Unit = {},
     onDownloadUpdate: (String) -> Unit = {},
     onDismissUpdate: () -> Unit = {},
@@ -852,6 +853,7 @@ fun TitleAndCreationScreen(
             onSelectGraphicsQuality = onSelectGraphicsQuality,
             onToggleMinimap = onToggleMinimapSetting,
             onToggleFpsCounter = onToggleFpsCounter,
+            onSetFpsCap = onSetFpsCap,
             onToggleWeatherEffects = onToggleWeatherEffects,
             onDismiss = { showSettingsDialog = false }
         )

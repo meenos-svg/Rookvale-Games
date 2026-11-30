@@ -58,6 +58,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -1784,6 +1785,38 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         _displaySettings.update { it.copy(showMinimap = show) }
         _world.update { it.copy(showMinimap = show) }
     }
+
+    fun setFpsCap(cap: Int) {
+        val c = if (cap in DisplaySettings.FPS_CAPS) cap else DisplaySettings.DEFAULT_FPS_CAP
+        displaySettingsStore.saveFpsCap(c)
+        _displaySettings.update { it.copy(fpsCap = c) }
+    }
+
+    private var autoLoweredQuality = false
+
+    /** The world view stayed well under the frame cap for several seconds: step graphics down once per session. */
+    fun onSustainedLowFps() {
+        if (autoLoweredQuality) return
+        val q = _displaySettings.value.graphicsQuality
+        val lower = when (q) {
+            GraphicsQuality.HD -> GraphicsQuality.HIGH
+            GraphicsQuality.HIGH -> GraphicsQuality.MEDIUM
+            else -> return
+        }
+        autoLoweredQuality = true
+        setGraphicsQuality(lower)
+        _world.update { it.copy(statusLog = (it.statusLog + "Graphics lowered to ${lower.displayName} for smoother play. Change it in Settings.").takeLast(6)) }
+    }
+
+    /** Multiplayer state for the HUD, at most 4 updates a second (the world view reads live positions itself). */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    val hudMultiplayerState: StateFlow<MultiplayerUiState> by lazy {
+        multiplayerState
+            .sample(250L)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), multiplayerState.value)
+    }
+
+    fun liveRemotePlayers(): List<RemotePlayerState> = multiplayerState.value.remotePlayers
 
     fun setShowFpsCounter(show: Boolean) {
         displaySettingsStore.saveShowFpsCounter(show)

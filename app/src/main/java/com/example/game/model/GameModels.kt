@@ -1824,8 +1824,15 @@ data class DisplaySettings(
     val showProcNames: Boolean = true,
     val showStatusAndBlockTicks: Boolean = true,
     val showXpAndSkillGains: Boolean = true,
-    val hud: HudLayout = HudLayout()
+    val hud: HudLayout = HudLayout(),
+    /** Frame-rate cap: 30, 60, or 0 for the screen's max. 60 keeps phones cool on 90/120 Hz screens. */
+    val fpsCap: Int = DEFAULT_FPS_CAP
 ) {
+    companion object {
+        const val DEFAULT_FPS_CAP = 60
+        val FPS_CAPS = listOf(30, 60, 0)
+    }
+
     /**
      * Determines whether a floating text popup should be drawn on the 2.5D viewport.
      * System INFO notices always remain visible so important non-combat alerts are never hidden.

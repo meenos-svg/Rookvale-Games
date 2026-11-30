@@ -284,6 +284,8 @@ fun GameCanvasView(
     measureFps: Boolean = false,
     measureFpsProvider: (() -> Boolean)? = null,
     onFpsUpdated: (Int) -> Unit = {},
+    fpsCapProvider: (() -> Int)? = null,
+    onSustainedLowFps: () -> Unit = {},
     cameraYawDeg: Float = IsometricCamera.DEFAULT_YAW_DEG,
     cameraYawProvider: (() -> Float)? = null,
     rotateDragMode: Boolean = false,
@@ -303,6 +305,8 @@ fun GameCanvasView(
     val latestMeasureFpsFallback by rememberUpdatedState(measureFps)
     val latestMeasureFpsProvider by rememberUpdatedState(measureFpsProvider)
     val latestOnFpsUpdated by rememberUpdatedState(onFpsUpdated)
+    val latestFpsCapProvider by rememberUpdatedState(fpsCapProvider)
+    val latestOnSustainedLowFps by rememberUpdatedState(onSustainedLowFps)
     val latestOnTileTapped by rememberUpdatedState(onTileTapped)
     val latestCameraYaw by rememberUpdatedState(cameraYawDeg)
     val latestCameraYawProvider by rememberUpdatedState(cameraYawProvider)
@@ -331,10 +335,36 @@ fun GameCanvasView(
     LaunchedEffect(Unit) {
         var fpsWindowStartMs = SystemClock.uptimeMillis()
         var fpsFrameCount = 0
+        var lastDrawnMs = 0L
+        // Low-FPS watch: 2-second windows; three slow windows in a row trigger onSustainedLowFps
+        var perfWindowStartMs = SystemClock.uptimeMillis()
+        var perfFrames = 0
+        var slowWindows = 0
         while (true) {
             withFrameMillis {
                 val nowMs = SystemClock.uptimeMillis()
+                // Frame-rate cap: on 90/120 Hz screens skip vsyncs so the world redraws at most [cap] times a second
+                val cap = latestFpsCapProvider?.invoke() ?: 0
+                if (cap > 0 && nowMs - lastDrawnMs < (1000L / cap) - 3L) return@withFrameMillis
+                lastDrawnMs = nowMs
                 frameUptimeMsState.longValue = nowMs
+                perfFrames++
+                val perfElapsed = nowMs - perfWindowStartMs
+                if (perfElapsed > 6_000L) {
+                    // Resumed after a pause (app in background): don't count it as slow
+                    perfFrames = 0
+                    perfWindowStartMs = nowMs
+                } else if (perfElapsed >= 2_000L) {
+                    val fps = perfFrames * 1000f / perfElapsed
+                    val target = if (cap > 0) cap else 60
+                    slowWindows = if (fps < target * 0.6f) slowWindows + 1 else 0
+                    if (slowWindows >= 3) {
+                        slowWindows = 0
+                        latestOnSustainedLowFps()
+                    }
+                    perfFrames = 0
+                    perfWindowStartMs = nowMs
+                }
                 if (readMeasureFps()) {
                     fpsFrameCount++
                     val elapsed = nowMs - fpsWindowStartMs

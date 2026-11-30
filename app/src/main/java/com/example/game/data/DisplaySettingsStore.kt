@@ -33,6 +33,7 @@ class DisplaySettingsStore(
             graphicsQuality = quality,
             showMinimap = showMinimap,
             showFpsCounter = showFpsCounter,
+            fpsCap = prefs.getInt(KEY_FPS_CAP, DisplaySettings.DEFAULT_FPS_CAP).let { if (it in DisplaySettings.FPS_CAPS) it else DisplaySettings.DEFAULT_FPS_CAP },
             showWeatherEffects = showWeatherEffects,
             showDamageNumbers = showDamageNumbers,
             showHealingTicks = showHealingTicks,
@@ -83,6 +84,10 @@ class DisplaySettingsStore(
         prefs.edit()
             .putBoolean(KEY_SHOW_MINIMAP, show)
             .apply()
+    }
+
+    fun saveFpsCap(cap: Int) {
+        prefs.edit().putInt(KEY_FPS_CAP, cap).apply()
     }
 
     fun saveShowFpsCounter(show: Boolean) {
@@ -143,5 +148,6 @@ class DisplaySettingsStore(
         const val KEY_HUD_OFFSETS = "hud_offsets"
         const val KEY_HUD_HIDDEN = "hud_hidden"
         const val KEY_HUD_LAYOUT_VERSION = "hud_layout_version"
+        const val KEY_FPS_CAP = "fps_cap"
     }
 }

@@ -82,6 +82,10 @@ import kotlinx.coroutines.delay
 fun GameScreen(
     state: GameWorldState,
     multiplayerState: MultiplayerUiState = MultiplayerUiState(),
+    /** Live remote positions for the world view (the HUD's [multiplayerState] is throttled). */
+    liveRemotePlayers: (() -> List<RemotePlayerState>)? = null,
+    onSetFpsCap: (Int) -> Unit = {},
+    onSustainedLowFps: () -> Unit = {},
     displaySettings: DisplaySettings = DisplaySettings(),
     saveBanner: String?,
     onTileTapped: (Int, Int) -> Unit,
@@ -193,7 +197,9 @@ fun GameScreen(
         // All per-frame state reads are deferred strictly to layout/drawWithCache phases!
         GameCanvasView(
             stateProvider = { latestState },
-            remotePlayersProvider = { latestMultiplayerState.remotePlayers },
+            remotePlayersProvider = { liveRemotePlayers?.invoke() ?: latestMultiplayerState.remotePlayers },
+            fpsCapProvider = { latestDisplaySettings.fpsCap },
+            onSustainedLowFps = onSustainedLowFps,
             graphicsQualityProvider = { latestDisplaySettings.graphicsQuality },
             displaySettingsProvider = { latestDisplaySettings },
             measureFpsProvider = { latestDisplaySettings.showFpsCounter },
@@ -444,6 +450,7 @@ fun GameScreen(
                     onSelectGraphicsQuality = onSelectGraphicsQuality,
                     onToggleMinimapSetting = onToggleMinimapSetting,
                     onToggleFpsCounter = onToggleFpsCounter,
+                    onSetFpsCap = onSetFpsCap,
                     onToggleWeatherEffects = onToggleWeatherEffects,
                     onToggleDamageNumbers = onToggleDamageNumbers,
                     onToggleHealingTicks = onToggleHealingTicks,
