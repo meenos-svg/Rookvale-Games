@@ -1633,11 +1633,14 @@ object GameEngine {
 
         val syncedOnFloor = snapshots.mapNotNull { snap ->
             if (snap.hp <= 0) return@mapNotNull null
-            val existing = existingOnFloor[snap.id]
-            // A player on a different app version can have different monsters under the same id; never
-            // let their positions pull one of our monsters away from its own spawn area
-            if (existing != null && (existing.spawnX != snap.spawnX || existing.spawnY != snap.spawnY)) return@mapNotNull existing
-            val type = existing?.type ?: MonsterType.fromWireName(snap.typeName) ?: return@mapNotNull null
+            val snapType = MonsterType.fromWireName(snap.typeName)
+            // Only reuse our copy if it's really the same monster (same spawn point and species). Players on
+            // different app versions, or after respawns, can have different monsters under the same id; reusing
+            // ours there kept OUR monster's level (e.g. a Lv 64 Fire Devil) at THEIR monster's spot.
+            val existing = existingOnFloor[snap.id]?.takeIf {
+                it.spawnX == snap.spawnX && it.spawnY == snap.spawnY && (snapType == null || it.type == snapType)
+            }
+            val type = existing?.type ?: snapType ?: return@mapNotNull null
             val moved = existing != null && (existing.x != snap.x || existing.y != snap.y)
             val resolvedLevel = existing?.level ?: if (floor == 0) {
                 BiomeProgressionRules.resolveOverlandSpawnLevel(snap.spawnX, snap.spawnY, type)
