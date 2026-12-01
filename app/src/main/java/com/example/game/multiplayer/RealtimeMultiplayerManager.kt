@@ -2080,7 +2080,8 @@ class RealtimeMultiplayerManager(
             helmetId = parsedHelmetId,
             bootsId = parsedBootsId,
             isAdmin = parsedIsAdmin,
-            isSpectator = parsedIsSpectator
+            isSpectator = parsedIsSpectator,
+            buildCode = (meta["bc"].asIntOrNull() ?: existing?.buildCode ?: 0).coerceIn(0, 1_000_000)
         )
     }
 
@@ -2124,7 +2125,8 @@ class RealtimeMultiplayerManager(
         "armorId" to (p.armorId ?: ""),
         "helmetId" to (p.helmetId ?: ""),
         "isAdmin" to p.isAdmin,
-        "isSpectator" to p.isSpectator
+        "isSpectator" to p.isSpectator,
+        "bc" to p.buildCode
     )
 
     private fun playerPayloadToMap(p: LocalPlayerPresencePayload): Map<String, Any?> = mapOf(
@@ -2162,7 +2164,8 @@ class RealtimeMultiplayerManager(
         "helmetId" to (p.helmetId ?: ""),
         "bootsId" to (p.bootsId ?: ""),
         "isAdmin" to p.isAdmin,
-        "isSpectator" to p.isSpectator
+        "isSpectator" to p.isSpectator,
+        "bc" to p.buildCode
     )
 
     @Suppress("UNCHECKED_CAST")

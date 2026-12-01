@@ -171,8 +171,16 @@ object WorldMapViewportCamera {
     /**
      * Formats World Map pin labels so settlement/empire level ranges auto-reveal when zoomed in (>= 1.6x).
      */
+    /** Keeps pin names short without cutting a bracket in half ("Murkfen Hollow (-2" -> "Murkfen Hollow (-29)"). */
+    fun shortPinName(label: String, max: Int = 22): String {
+        if (label.length <= max) return label
+        val noBracket = label.substringBefore(" (")
+        if (noBracket.length <= max) return noBracket
+        return noBracket.take(max - 1).trimEnd() + "…"
+    }
+
     fun formatPinLabel(pin: com.example.game.world.WorldMapPin, mapZoom: Float): String {
-        val base = pin.label.take(18)
+        val base = shortPinName(pin.label)
         return if (mapZoom >= CAMP_AND_LEVELS_MIN_ZOOM && pin.levelRange.isNotBlank()) {
             "$base (${pin.levelRange})"
         } else {
@@ -1455,7 +1463,9 @@ fun EnhancedRegionalWorldMapContent(
             ) {
                 Text(
                     text = if (isOverland) {
-                        currentRegion?.displayName ?: "Rookvale Realm"
+                        // Name the land you're actually standing in (the coarse region grid can be off near borders)
+                        com.example.game.world.BiomeMonsterSpawner.resolveBiomeTypeAt(state.playerX, state.playerY)
+                            .let { "${it.displayName} (Lv ${it.minLevel}-${it.maxLevel})" }
                     } else {
                         "${floorMap.name} (Floor ${state.floor})"
                     },

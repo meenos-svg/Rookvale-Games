@@ -72,7 +72,9 @@ data class RemotePlayerState(
     val moveSpeed: Float = RemotePlayerInterpolator.WALK_SPEED_TILES_PER_SEC,
     val networkReceivedMs: Long = lastMoveMs,
     val isAdmin: Boolean = false,
-    val isSpectator: Boolean = false
+    val isSpectator: Boolean = false,
+    /** The other player's app build number (0 = unknown / older app that doesn't send it). */
+    val buildCode: Int = 0
 )
 
 data class LocalPlayerPresencePayload(
@@ -105,7 +107,9 @@ data class LocalPlayerPresencePayload(
     val targetY: Int = y,
     val moveSpeed: Float = RemotePlayerInterpolator.WALK_SPEED_TILES_PER_SEC,
     val isAdmin: Boolean = false,
-    val isSpectator: Boolean = false
+    val isSpectator: Boolean = false,
+    /** This app's build number, so other players can spot version mismatches. */
+    val buildCode: Int = 0
 )
 
 data class SyncedMonsterSnapshot(
