@@ -55,7 +55,12 @@ class MainActivity : ComponentActivity() {
                 val party by gameViewModel.party.collectAsStateWithLifecycle()
                 val leaderboard by gameViewModel.leaderboard.collectAsStateWithLifecycle()
 
-                when (screen) {
+                if (updateState.updateRequired) {
+                    com.example.ui.screens.UpdateRequiredScreen(
+                        installedLabel = updateState.currentVersionLabel,
+                        onDownload = { openReleaseInBrowser(updateState.downloadUrl) }
+                    )
+                } else when (screen) {
                     AppScreen.TITLE_AND_CREATE -> {
                         TitleAndCreationScreen(
                             savedSlots = savedSlots,

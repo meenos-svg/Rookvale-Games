@@ -1250,10 +1250,15 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    private var lastUpdateCheckMs = 0L
+
     fun checkForGitHubUpdates() {
+        lastUpdateCheckMs = SystemClock.uptimeMillis()
         viewModelScope.launch {
             val result = GitHubUpdateChecker.checkForUpdate(getApplication())
             _updateState.value = result
+            // Too old to keep playing: save now, before the update screen takes over
+            if (result.updateRequired) onAppBackgrounded()
         }
     }
 
@@ -1264,6 +1269,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onAppResumed() {
+        // Re-check for a required update when coming back to the game (at most every 10 minutes)
+        if (SystemClock.uptimeMillis() - lastUpdateCheckMs > 10 * 60_000L) checkForGitHubUpdates()
         if (_screen.value == AppScreen.PLAYING) {
             val cur = _world.value
             if (cur.saveId.isNotBlank()) {
