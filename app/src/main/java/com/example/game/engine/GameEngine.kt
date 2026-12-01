@@ -1634,6 +1634,9 @@ object GameEngine {
         val syncedOnFloor = snapshots.mapNotNull { snap ->
             if (snap.hp <= 0) return@mapNotNull null
             val existing = existingOnFloor[snap.id]
+            // A player on a different app version can have different monsters under the same id; never
+            // let their positions pull one of our monsters away from its own spawn area
+            if (existing != null && (existing.spawnX != snap.spawnX || existing.spawnY != snap.spawnY)) return@mapNotNull existing
             val type = existing?.type ?: MonsterType.fromWireName(snap.typeName) ?: return@mapNotNull null
             val moved = existing != null && (existing.x != snap.x || existing.y != snap.y)
             val resolvedLevel = existing?.level ?: if (floor == 0) {
@@ -2356,6 +2359,9 @@ object GameEngine {
         return false
     }
 
+    /** Monsters only chase players within this many tiles of their spawn point. */
+    const val MONSTER_LEASH_TILES = 14
+
     private fun packAiTile(x: Int, y: Int): Long = (x.toLong() shl 32) or (y.toLong() and 0xFFFFFFFFL)
 
     private fun processMonstersTick(
@@ -2407,7 +2413,12 @@ object GameEngine {
                 var bestY = s.playerY
                 var bestDist = Int.MAX_VALUE
 
-                if (!playerInPz && !s.isSpectator && s.hp > 0) {
+                // Leash: a monster only fights players near its own spawn, so it can't be dragged
+                // into lower-level areas (summons follow their summoner instead)
+                val leashed: (Int, Int) -> Boolean = { px, py ->
+                    curM.isSummon || chebyshev(px, py, curM.spawnX, curM.spawnY) <= MONSTER_LEASH_TILES
+                }
+                if (!playerInPz && !s.isSpectator && s.hp > 0 && leashed(s.playerX, s.playerY)) {
                     val dLocal = chebyshev(curM.x, curM.y, s.playerX, s.playerY)
                     if (dLocal <= 8) {
                         bestId = localPlayerId
@@ -2417,7 +2428,7 @@ object GameEngine {
                     }
                 }
                 for (rp in activeRemoteTargets) {
-                    if (rp.isSpectator) continue
+                    if (rp.isSpectator || !leashed(rp.x, rp.y)) continue
                     val dRem = chebyshev(curM.x, curM.y, rp.x, rp.y)
                     if (dRem <= 8 && dRem < bestDist) {
                         bestId = rp.playerId
@@ -2444,7 +2455,44 @@ object GameEngine {
             // Clear stale telegraph if target fled or stepped into Protection Zone
             if (targetId == null || distToTarget > 8) {
                 if (isFloorHost && curM.pendingAoeTiles.isNotEmpty()) {
-                    updatedMonsters[i] = curM.copy(pendingAoeTiles = emptyList())
+                    curM = curM.copy(pendingAoeTiles = emptyList())
+                    updatedMonsters[i] = curM
+                }
+                // No one to fight: walk back to the spawn point, healing up on arrival
+                if (isFloorHost && !curM.isSummon && targetId == null) {
+                    val homeDist = chebyshev(curM.x, curM.y, curM.spawnX, curM.spawnY)
+                    if (homeDist <= 1) {
+                        if (curM.hp < curM.maxHp && nowMs - curM.lastAttackTimeMs > 4_000L) {
+                            updatedMonsters[i] = curM.copy(hp = curM.maxHp)
+                            monstersMutated = true
+                        }
+                    } else if (curM.moveCooldown > 0) {
+                        updatedMonsters[i] = curM.copy(moveCooldown = curM.moveCooldown - 1)
+                        monstersMutated = true
+                    } else {
+                        val stepX = (curM.spawnX - curM.x).coerceIn(-1, 1)
+                        val stepY = (curM.spawnY - curM.y).coerceIn(-1, 1)
+                        val home = listOf(curM.x + stepX to curM.y + stepY, curM.x + stepX to curM.y, curM.x to curM.y + stepY)
+                            .distinct()
+                            .filter { (cx, cy) -> cx != curM.x || cy != curM.y }
+                            .firstOrNull { (cx, cy) ->
+                                floorMap.tileAt(cx, cy).walkable && !floorMap.isProtectionZone(cx, cy) &&
+                                    !(cx == s.playerX && cy == s.playerY) &&
+                                    updatedMonsters.none { o -> o !== curM && o.floor == curM.floor && o.hp > 0 && o.x == cx && o.y == cy } &&
+                                    remotePlayersOnFloor.none { rp -> rp.floor == curM.floor && rp.x == cx && rp.y == cy }
+                            }
+                        if (home != null) {
+                            updatedMonsters[i] = curM.copy(
+                                lastMoveFromX = curM.x,
+                                lastMoveFromY = curM.y,
+                                lastMoveTimeMs = nowMs,
+                                x = home.first,
+                                y = home.second,
+                                moveCooldown = (curM.type.moveIntervalTicks - 1).coerceAtLeast(0)
+                            )
+                            monstersMutated = true
+                        }
+                    }
                 }
                 continue
             }
