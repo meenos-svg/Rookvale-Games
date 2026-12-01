@@ -58,7 +58,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.stateIn
@@ -109,8 +108,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
      * redrawing the whole HUD each time cost a lot; the world view reads [world] live instead.
      */
     val hudWorld: StateFlow<GameWorldState> by lazy {
+        // StateFlow is already conflated: while the delay runs, only the newest state is kept
         _world
-            .conflate()
             .transform { emit(it); delay(HUD_WORLD_PERIOD_MS) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, _world.value)
     }
