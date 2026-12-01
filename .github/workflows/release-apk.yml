@@ -158,6 +158,10 @@ jobs:
             echo "- SHA-256: \`$(cut -d' ' -f1 Rookvale-latest.apk.sha256)\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Read minimum build
+        id: minbuild
+        run: echo "value=$(tr -cd '0-9' < min-build.txt 2>/dev/null || echo 0)" >> "$GITHUB_OUTPUT"
+
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v3
         with:
@@ -169,6 +173,7 @@ jobs:
 
             Verified build: only internet permissions, no extra apps or scripts inside.
             SHA-256: `${{ steps.verify.outputs.sha256 }}`
+            Oldest version allowed to play: `minBuild ${{ steps.minbuild.outputs.value }}`
           files: |
             Rookvale-latest.apk
             Rookvale-latest.apk.sha256

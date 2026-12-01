@@ -21,8 +21,13 @@ data class UpdateCheckState(
     val releaseTimestampIso: String? = null,
     val releaseDateLabel: String? = null,
     val releaseName: String = "Rookvale Latest Android Build",
-    val downloadUrl: String = GitHubUpdateChecker.RELEASES_PAGE_URL
-)
+    val downloadUrl: String = GitHubUpdateChecker.RELEASES_PAGE_URL,
+    /** Oldest build allowed to play (from the release notes, "minBuild N"); 0 = no minimum. */
+    val minBuild: Int = 0
+) {
+    /** This install is older than the minimum: it must update before playing. */
+    val updateRequired: Boolean get() = buildCode in 1 until minBuild
+}
 
 data class ParsedReleaseInfo(
     val latestTimestampIso: String,
@@ -30,7 +35,9 @@ data class ParsedReleaseInfo(
     val releaseName: String,
     val downloadUrl: String,
     /** Build number of the published APK, read from the release notes ("versionCode N"). */
-    val versionCode: Int? = null
+    val versionCode: Int? = null,
+    /** Oldest build allowed to play, read from the release notes ("minBuild N"). */
+    val minBuild: Int? = null
 )
 
 /**
@@ -50,6 +57,7 @@ object GitHubUpdateChecker {
     private const val KEY_DISMISSED_RELEASE_TS = "last_seen_release_timestamp_iso"
     private const val CI_CLOCK_SKEW_GRACE_MS = 120_000L
     private val VERSION_CODE_REGEX = Regex("versionCode\\s+(\\d+)")
+    private val MIN_BUILD_REGEX = Regex("minBuild\\s+(\\d+)")
 
     private val moshi = Moshi.Builder().build()
     private val mapType = Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
@@ -97,7 +105,20 @@ object GitHubUpdateChecker {
         dismissedReleaseIso: String?,
         baseState: UpdateCheckState = UpdateCheckState()
     ): UpdateCheckState {
-        val parsed = parseReleaseJson(rawJson) ?: return baseState
+        val parsedOrNull = parseReleaseJson(rawJson) ?: return baseState
+        return evaluateParsed(parsedOrNull, installedBuildTimeIso, dismissedReleaseIso, baseState).let { st ->
+            val min = parsedOrNull.minBuild ?: 0
+            // A required update always shows (it can't be dismissed), with a download link
+            if (min > 0) st.copy(minBuild = min, downloadUrl = parsedOrNull.downloadUrl) else st
+        }
+    }
+
+    private fun evaluateParsed(
+        parsed: ParsedReleaseInfo,
+        installedBuildTimeIso: String,
+        dismissedReleaseIso: String?,
+        baseState: UpdateCheckState
+    ): UpdateCheckState {
         val dismissedMsForCode = parseIsoUtcMillis(dismissedReleaseIso) ?: 0L
 
         // Preferred: compare build numbers. The release asset is uploaded minutes after the APK's
@@ -164,14 +185,16 @@ object GitHubUpdateChecker {
             .ifEmpty { "Rookvale Latest Android Build" }
 
         val safeUrl = validateReleaseUrl(root["html_url"] as? String)
-        val code = (root["body"] as? String)
-            ?.let { VERSION_CODE_REGEX.find(it)?.groupValues?.get(1)?.toIntOrNull() }
+        val body = root["body"] as? String
+        val code = body?.let { VERSION_CODE_REGEX.find(it)?.groupValues?.get(1)?.toIntOrNull() }
+        val minBuild = body?.let { MIN_BUILD_REGEX.find(it)?.groupValues?.get(1)?.toIntOrNull() }
         return ParsedReleaseInfo(
             latestTimestampIso = latest.first,
             latestTimestampMs = latest.second,
             releaseName = rawName,
             downloadUrl = safeUrl,
-            versionCode = code
+            versionCode = code,
+            minBuild = minBuild
         )
     }
 
