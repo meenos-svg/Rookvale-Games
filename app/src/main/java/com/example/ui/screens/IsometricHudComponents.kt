@@ -381,6 +381,8 @@ private fun IsometricMinimapCard(
         }
     }
     val minimapCache = remember { MinimapOffscreenCache() }
+    val latestPlayerX by androidx.compose.runtime.rememberUpdatedState(state.playerX)
+    val latestPlayerY by androidx.compose.runtime.rememberUpdatedState(state.playerY)
 
     Surface(
         color = BasaltDark.copy(alpha = 0.90f),
@@ -396,15 +398,16 @@ private fun IsometricMinimapCard(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(3.dp)
-                        .pointerInput(state.floor, state.playerX, state.playerY, radius) {
+                        // Keyed on floor/zoom only, so walking doesn't restart the tap detector every step
+                        .pointerInput(state.floor, radius) {
                             detectTapGestures { tap ->
                                 val (wx, wy) = MinimapCoordinateMapper.screenTapToWorldTile(
                                     tapX = tap.x,
                                     tapY = tap.y,
                                     canvasW = size.width.toFloat(),
                                     canvasH = size.height.toFloat(),
-                                    playerX = state.playerX,
-                                    playerY = state.playerY,
+                                    playerX = latestPlayerX,
+                                    playerY = latestPlayerY,
                                     radius = radius,
                                     floorWidth = floorMap.width,
                                     floorHeight = floorMap.height,

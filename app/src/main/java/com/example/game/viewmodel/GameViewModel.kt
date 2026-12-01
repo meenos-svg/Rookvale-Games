@@ -58,7 +58,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.sample
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -74,6 +76,9 @@ enum class AppScreen {
 
 /** How often the walk loop checks for new work while idle (and the longest it sleeps at once). */
 private const val WALK_LOOP_IDLE_POLL_MS = 30L
+
+/** Minimum gap between HUD redraws driven by world changes. */
+private const val HUD_WORLD_PERIOD_MS = 120L
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = GameSaveRepository(RookvaleDatabase.getInstance(application).saveSlotDao())
@@ -97,6 +102,20 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _world = MutableStateFlow(GameWorldState(showMinimap = _displaySettings.value.showMinimap))
     val world: StateFlow<GameWorldState> = _world.asStateFlow()
+
+    /**
+     * World state for the HUD: the first change shows at once, then at most one update per
+     * [HUD_WORLD_PERIOD_MS]. In busy fights and multiplayer the world changes 10-30x a second and
+     * redrawing the whole HUD each time cost a lot; the world view reads [world] live instead.
+     */
+    val hudWorld: StateFlow<GameWorldState> by lazy {
+        _world
+            .conflate()
+            .transform { emit(it); delay(HUD_WORLD_PERIOD_MS) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, _world.value)
+    }
+
+    fun liveWorld(): GameWorldState = _world.value
 
     val multiplayerState: StateFlow<MultiplayerUiState> = multiplayerManager.uiState
 

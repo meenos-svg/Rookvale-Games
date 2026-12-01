@@ -84,6 +84,8 @@ fun GameScreen(
     multiplayerState: MultiplayerUiState = MultiplayerUiState(),
     /** Live remote positions for the world view (the HUD's [multiplayerState] is throttled). */
     liveRemotePlayers: (() -> List<RemotePlayerState>)? = null,
+    /** Live world state for the world view (the HUD's [state] is throttled). */
+    liveState: (() -> GameWorldState)? = null,
     onSetFpsCap: (Int) -> Unit = {},
     onSustainedLowFps: () -> Unit = {},
     displaySettings: DisplaySettings = DisplaySettings(),
@@ -196,7 +198,7 @@ fun GameScreen(
         // 1. FULLSCREEN 360-DEGREE ROTATABLE 2.5D ISOMETRIC WORLD VIEWPORT
         // All per-frame state reads are deferred strictly to layout/drawWithCache phases!
         GameCanvasView(
-            stateProvider = { latestState },
+            stateProvider = { liveState?.invoke() ?: latestState },
             remotePlayersProvider = { liveRemotePlayers?.invoke() ?: latestMultiplayerState.remotePlayers },
             fpsCapProvider = { latestDisplaySettings.fpsCap },
             onSustainedLowFps = onSustainedLowFps,

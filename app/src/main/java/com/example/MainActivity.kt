@@ -36,7 +36,8 @@ class MainActivity : ComponentActivity() {
             RookvaleTheme {
                 val screen by gameViewModel.screen.collectAsStateWithLifecycle()
                 val savedSlots by gameViewModel.savedSlots.collectAsStateWithLifecycle()
-                val world by gameViewModel.world.collectAsStateWithLifecycle()
+                // HUD redraws are capped (see hudWorld); the world view reads the live state every frame
+                val world by gameViewModel.hudWorld.collectAsStateWithLifecycle()
                 // The HUD gets multiplayer updates at most 4x/sec; the world view reads live positions itself
                 val mpState by gameViewModel.hudMultiplayerState.collectAsStateWithLifecycle()
                 val saveBanner by gameViewModel.saveBanner.collectAsStateWithLifecycle()
@@ -93,6 +94,7 @@ class MainActivity : ComponentActivity() {
                         }
                         GameScreen(
                             state = world,
+                            liveState = gameViewModel::liveWorld,
                             multiplayerState = mpState,
                             liveRemotePlayers = gameViewModel::liveRemotePlayers,
                             onSustainedLowFps = gameViewModel::onSustainedLowFps,
