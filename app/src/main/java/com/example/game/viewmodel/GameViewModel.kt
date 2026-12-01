@@ -332,6 +332,20 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             multiplayerState.collect { mp -> refreshPartyNearby(mp) }
         }
+        // Warn once when another online player runs a different app build
+        viewModelScope.launch {
+            val warned = mutableSetOf<String>()
+            hudMultiplayerState.collect { mp ->
+                val found = com.example.game.multiplayer.VersionCheck.newWarnings(
+                    com.example.BuildConfig.VERSION_CODE,
+                    mp.remotePlayers + mp.realmOnlinePlayers,
+                    warned
+                )
+                if (found.isEmpty()) return@collect
+                found.forEach { warned += it.first }
+                _world.update { w -> w.copy(statusLog = (w.statusLog + found.map { "⚠ " + it.second }).takeLast(6)) }
+            }
+        }
 
         // Apply incoming real-time player-to-player trade protocol signals
         viewModelScope.launch {
@@ -1213,7 +1227,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             helmetId = equipment.helmetId,
             bootsId = equipment.bootsId,
             isAdmin = isAdmin,
-            isSpectator = isSpectator
+            isSpectator = isSpectator,
+            buildCode = com.example.BuildConfig.VERSION_CODE
         )
     }
 
