@@ -1394,7 +1394,7 @@ function krStart(){if(G.fight||P.dead)return;boatStart();if(!P.row)return;const[
 const NAMEA=['Grey','Salty','Iron','Merry','Silent','Stormy','Copper','Foggy','Brave','Rusty','Golden','Lucky','Wild','Frosty','Mossy','Amber'],NAMEB=['Gull','Otter','Anchor','Raven','Badger','Kraken','Lantern','Wolf','Barrel','Falcon','Turtle','Hammer','Fox','Seal','Whale','Heron'];
 const nameOf=n=>NAMEA[n>>4]+' '+NAMEB[n&15];
 /* most: other heroes at once. gap: least time between two messages, near and far from the others. off: how wrong the others' picture of him may get before he tells them. still: how often he says he is still here */
-const TOGT={most:3,gap:.2,gapFar:1,near:60,off:.35,offFar:2,still:5,alone:10,lost:16};
+const TOGT={most:3,gap:.25,gapFar:1,near:60,off:.5,offFar:2,still:5,alone:10,lost:16};
 const KEYS='ABCDEFGHJKMNPQRSTUVWXYZ23456789',CODELEN=8;/* no letters that look alike */
 const WPL=['sword','dragon','axe','spear','cutlass','beak','hatchet'],ABL=['spin','charge','slam','chop'];
 const MATES=[],TOG={on:false,link:null,code:'',st:'',name:-1,seq:0,la:null,sent:null,at:-99,soon:0,n:0,got:0,me:''};
