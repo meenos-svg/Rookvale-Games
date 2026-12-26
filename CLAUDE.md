@@ -9,3 +9,5 @@
 - Never commit secrets (.env, keystores, passwords).
 - `main` is protected by the "Protect main" ruleset: changes must go through a pull request and the
   `unit-tests` check must pass before merging. No direct pushes or force pushes to `main` (admin bypass is "for pull requests only").
+- `docs/` is the 3D game's web page (GitHub Pages, https://meenos-svg.github.io/Rookvale-Games/). It is built in the private
+  3D repo with `mktogether.js`; don't edit it here. It does not trigger an APK build.
