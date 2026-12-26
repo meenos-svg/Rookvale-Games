@@ -6,6 +6,7 @@ on:
     paths-ignore:
       - '**.md'
       - 'supabase/**'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
