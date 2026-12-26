@@ -175,8 +175,10 @@ for(int i=0;i<14;i++){if(i>=uLn)break;vec3 g=uLi[i].xyz-P;float q=dot(g,g);if(q>
 #endif
 if(N.y>.5){float k=1.;for(int i=0;i<6;i++){vec3 d=P-uBl[i].xyz;float r=uBl[i].w;if(r>0.&&abs(d.y)<.5)k*=1.-.62*exp(-dot(d.xz,d.xz)/(r*r))*smoothstep(.09,.02,d.y);}c*=k;}return c;}
 float fogT(vec3 e,vec3 rd,float d){float dy=rd.y*d/140.;float k=abs(dy)<.001?1.:(1.-exp(-dy))/dy;return uHaze*exp(-e.y/140.)*d*k;}
+/* mist that lies on the bay far off, so that no hard line shows where the water meets the mountains. More by night */
+float mist(vec3 P,float D){return smoothstep(30.,620.,D)*smoothstep(60.,300.,P.x)*exp(-max(P.y,0.)/(34.+12.*sin(P.z*.007+uT*.02)+7.*sin(P.z*.019-uT*.03)))*mix(.5,.96,sat(uNight*3.));}
 /* a broken color, as from a power of a number just below zero, turns dark here. min() below would make it a bright blob on some phones */
-vec3 air(vec3 c,vec3 d,float D,float far){float all=c.r+c.g+c.b;if(!(all>=0.&&all<1e4))c=vec3(0);float od=fogT(uEye,d,D);vec3 T=exp(-od-D*far*vec3(3.,6.,13.)*2.2e-5);float mu=dot(d,uL),g=.74,ph=min((1.-g*g)/(4.*PI*pow(1.+g*g-2.*g*mu,1.5)),.7);return min(c*T+(sky(normalize(vec3(d.x,max(d.y,.025),d.z)),1.5)*.85+uLC*ph*.08)*(1.-T),vec3(70.));}
+vec3 air(vec3 c,vec3 d,float D,float far){float all=c.r+c.g+c.b;if(!(all>=0.&&all<1e4))c=vec3(0);float od=fogT(uEye,d,D);vec3 T=exp(-od-D*far*vec3(3.,6.,13.)*2.2e-5);float mu=dot(d,uL),g=.74,ph=min((1.-g*g)/(4.*PI*pow(1.+g*g-2.*g*mu,1.5)),.7);vec3 f=sky(normalize(vec3(d.x,max(d.y,.025),d.z)),1.5)*.85+uLC*ph*.08;return min(mix(c*T+f*(1.-T),f,mist(uEye+d*D,D)),vec3(70.));}
 vec3 fogR(vec3 c,vec3 P){vec3 r=P-uEye;float d=length(r);r/=d;float T=exp(-fogT(uEye,r,d)-d*.00006);return mix(sky(normalize(vec3(r.x,max(r.y,.03),r.z)),1.),c,T);}
 /* the last step of every surface */
 vec3 seen(vec3 c,vec3 P){
@@ -330,7 +332,7 @@ for(int i=0;i<16;i++){float x=(float(i)+t)/16.;float r=x*x*D;vec3 p=uEye+d*r;flo
 const F_COMP=LIT+`uniform sampler2D uC,uD,uV;uniform vec3 uR,uU,uF;uniform vec2 uK;in vec2 uv;out vec4 o;
 void main(){vec3 c=texture(uC,uv).rgb;if(!(c.r+c.g+c.b<1e4&&c.r+c.g+c.b>=0.))c=vec3(0);vec2 j=uv*2.-1.;vec3 d=uF+uR*j.x*uK.x+uU*j.y*uK.y;float z=texture(uD,uv).r,vz=.12*9000./(9000.-z*8999.88),D=vz*length(d);d=normalize(d);vec2 px=1./vec2(textureSize(uV,0));float v=0.;for(int i=0;i<9;i++)v+=texture(uV,uv+(vec2(i%3,i/3)-1.)*px).r/9.;
 bool sk=z>.99999;if(sk)D=2600.;float od=fogT(uEye,d,D);vec3 T=exp(-od-D*vec3(3.,6.,13.)*2.2e-5*(sk?0.:1.));float mu=dot(d,uL),g=.74,ph=min((1.-g*g)/(4.*PI*pow(1.+g*g-2.*g*mu,1.5)),.7);
-vec3 f=sky(normalize(vec3(d.x,max(d.y,.025),d.z)),1.5)*mix(.5,1.,v)+uLC*ph*v*.30;c=c*T+f*(1.-T);o=vec4(min(c,vec3(70.)),1.);}`;
+vec3 f=sky(normalize(vec3(d.x,max(d.y,.025),d.z)),1.5)*mix(.5,1.,v)+uLC*ph*v*.30;c=c*T+f*(1.-T);if(!sk)c=mix(c,sky(normalize(vec3(d.x,max(d.y,.025),d.z)),1.5)*.85+uLC*ph*.12,mist(uEye+d*D,D));o=vec4(min(c,vec3(70.)),1.);}`;
 const F_DN=V3+`uniform sampler2D uC;uniform float uTh;in vec2 uv;out vec4 o;void main(){vec2 p=1./vec2(textureSize(uC,0));vec3 s=vec3(0);float w=0.;for(int i=0;i<4;i++){vec3 c=texture(uC,uv+(vec2(i&1,i>>1)*2.-1.)*p).rgb;float k=uTh>.5?1./(1.+max(c.r,max(c.g,c.b))*.25):1.;s+=c*k;w+=k;}o=vec4(s/w,1.);}`;
 const F_UP=V3+`uniform sampler2D uC;uniform float uW;in vec2 uv;out vec4 o;void main(){vec2 p=1./vec2(textureSize(uC,0));vec3 s=vec3(0);for(int y=-1;y<2;y++)for(int x=-1;x<2;x++)s+=texture(uC,uv+vec2(x,y)*p).rgb*float((2-abs(x))*(2-abs(y)));o=vec4(s/16.*uW,1.);}`;
 const F_FIN=C+`uniform sampler2D uC,uB;uniform float uEx,uT,uSat,uSpd,uSh;in vec2 uv;out vec4 o;
@@ -1270,15 +1272,17 @@ async function krLod(w){if(KR.lod[w]||!window.KRAKEN)return;const o=KR.lod[w]={}
 /* ---------- the arms ---------- */
 const KN_=14,armRad=u=>.104*KR.R*(1-.9*u);
 /* the way an arm bends: at u, from root 0 to tip 1, how far it leans from straight up (0) toward the tower (PI/2 is lying flat) */
-const LIE=u=>(PI/2+.06)*ss(.12,.42,u),IDLE=(u,t)=>-.16+.10*sin(t*.8)+(1.15+.45*sin(t*.63+1))*u*u+.24*sin(t*1.25-u*4.2)*u,REAR=(u,t)=>-.30-.75*u*u+.05*sin(t*9)*u;
+const LIE=u=>(PI/2+.06)*ss(.12,.42,u),IDLE=(u,t)=>-.16+.10*sin(t*.8)+(1.15+.45*sin(t*.63+1))*u*u+.24*sin(t*1.25-u*4.2)*u,
+  /* and how far it bends to the side: it sways, a wave runs up it, and the tip curls in and out. k: 1 for the two that stand behind the head */
+  SIDE=(u,t,k)=>(.10+.26*sin(t*.55))*u*(.5+k)+.30*sin(t*1.15-u*5)*u+(1.3+.6*sin(t*.47+1))*u*u*u*(.45+k),REAR=(u,t)=>-.30-.75*u*u+.05*sin(t*9)*u;
 /* how high above its root a lying arm is, so that the root sits at the right depth, and how far the tip then reaches */
 const KRB=(()=>{let h=0,f=0;const n=400;for(let i=0;i<n;i++){const u=(i+.5)/n;if(u<.45)h+=cos(LIE(u))*18/n;f+=sin(LIE(u))*18/n}return{y:KR.y+armRad(.45)-h,far:f}})();
 /* one arm. a: its place around the tower. In a fight it is also a foe, so that blades and the camera find it; p is then its nearest point to the hero */
-const newArm=(a,more={})=>({kr:'arm',ang:a,yaw:turnTo(a+PI),r:KR.out,o:R()*20,st:'rise',t:0,up:0,hp:KRF.arm,mx:KRF.arm,p:krP(a,KR.out),kx:0,kz:0,stag:0,size:1.6,cutAt:0,M:new Float32Array(264),...more});
+const newArm=(a,more={})=>({kr:'arm',ang:a,yaw:turnTo(a+PI),r:KR.out,side:R()<.5?-1:1,o:R()*20,st:'rise',t:0,up:0,hp:KRF.arm,mx:KRF.arm,p:krP(a,KR.out),kx:0,kz:0,stag:0,size:1.6,cutAt:0,M:new Float32Array(264),...more});
 /* curve of an arm now: points and their directions */
 function armCurve(A,wr=0){const t=G.t+A.o,F=[sin(A.yaw),0,-cos(A.yaw)],S=[cos(A.yaw),0,sin(A.yaw)],C=[],T=[],I=[];let p=krP(A.ang,A.r,KRB.y-(KR.L+1)*(1-A.up)),pt_=null;
   const lag=(k,u,w)=>ss(0,1,k*(1+w)-u*w);for(let i=0;i<KN_;i++){const u=i/(KN_-1),f=v=>{let a=IDLE(v,t);if(A.st==='wind')a=mix(a,REAR(v,t),ss(0,1,A.t/(A.d*.6)));else if(A.st==='slam')a=mix(REAR(v,t),LIE(v),lag((A.t/A.d)**1.6,v,.45));else if(A.st==='down')a=LIE(v)-(A.shut||0)*.10*v*sin(A.t*18)-.10*ss(.75,1,v)*(1+sin(A.t*5));else if(A.st==='lift')a=mix(LIE(v),IDLE(v,t),lag(A.t/A.d,v,.5));else if(A.st==='cut')a=mix(LIE(v),REAR(v,t)*1.5+.3*sin(A.t*14),ss(0,.5,A.t));return a};
-    const flat_=A.st==='slam'||A.st==='down'||A.st==='cut'?0:A.st==='wind'?1-ss(0,1,A.t/A.d*2):A.st==='lift'?ss(0,1,A.t/A.d):1,sd=.16*sin(t*.7+u*2.4)*(.3+u)*flat_+wr*sin(t*11+u*9)*u,a=f(u),mk=(a,s)=>nrm(add(add(mul(F,sin(a)),[0,cos(a),0]),S,s)),d=mk(a,sd);if(i){const m=nrm(add(pt_,d));p=add(p,m,KR.L/(KN_-1))}pt_=d;C.push(p);T.push(d);let n=sub(F,mul(d,dot(F,d)));n=add(mul(F,cos(a)),[0,-sin(a),0]);n=nrm(sub(n,mul(d,dot(n,d))));I.push(n)}
+    const flat_=A.st==='slam'||A.st==='down'||A.st==='cut'?0:A.st==='wind'?1-ss(0,1,A.t/A.d*2):A.st==='lift'?ss(0,1,A.t/A.d):1,b=SIDE(u,t,A.r>KR.out?1:0)*(A.side||1)*flat_,W=add(mul([0,1,0],cos(b)),S,sin(b)),a=f(u),d=nrm(add(add(mul(F,sin(a)),W,cos(a)),S,wr*sin(t*11+u*9)*u));if(i){const m=nrm(add(pt_,d));p=add(p,m,KR.L/(KN_-1))}pt_=d;C.push(p);T.push(d);let n=add(mul(F,cos(a)),W,-sin(a));n=nrm(sub(n,mul(d,dot(n,d))));I.push(n)}
   return{C,T,I}}
 /* bones for the shader. cut: from this bone on it is gone. side 1 keeps the root, -1 keeps the tip */
 function armBones(M,{C,T,I},R_=KR.R,cut=0,side=1){for(let i=0;i<KN_;i++){const gone=cut&&(side>0?i>cut:i<cut),j=gone?cut:i,k=gone?0:1,x=mul(I[j],-R_*k),y=mul(T[j],KR.L*k),z=mul(crs(mul(I[j],-1),T[j]),R_*k),u=j/(KN_-1);for(let r=0;r<3;r++){const o=i*12+r*4;M[o]=x[r];M[o+1]=y[r];M[o+2]=z[r];M[o+3]=C[j][r]-(gone?0:y[r]*u)}}}
@@ -1317,7 +1321,7 @@ function krTick(dt,play){KR.swv+=-(KR.swing*9+KR.swv*.35)*dt;KR.swing+=KR.swv*dt
   switch(H.st){
     case'deep':to=[18,-11,0,0,2.5];if(KR.t<3&&R()<dt*40){const p=krP(KR.dir+rr(-.35,.35),rr(13,20));pt([p[0],.05,p[2]],[0,rr(.4,1.6),0],rr(.5,1.1),rr(.1,.3),[.05,.06,.07],{a:.4,w:1.5});G.shake=max(G.shake,.25)}
       if(KR.t>3&&!KR.ready&&!KR.ask)krLoad();if(KR.t>25&&!KR.ready){say('The kraken could not be loaded. Check your connection',4);G.fight=false;krEnd();return}
-      if(KR.t>3&&KR.ready){setHead('watch');splash(krP(KR.dir,16),70,3.4);roar(1.2);G.shake=2.6;say('The Kraken',3);KR.look=2.6;for(const s of[-1,1])KR.deco.push(newArm(KR.dir+s*.44,{r:18.6,o:9+s*3}))}break;
+      if(KR.t>3&&KR.ready){setHead('watch');splash(krP(KR.dir,16),70,3.4);roar(1.2);G.shake=2.6;say('The Kraken',3);KR.look=2.6;for(const s of[-1,1])KR.deco.push(newArm(KR.dir+s*.44,{r:18.6,o:9+s*3,side:-s}))}break;
     case'watch':face_(2);if(KR.t<6)to[3]=.8;if(H.spit>0){H.spit-=dt;to[3]=1;to[2]=-.16}break;
     /* rises over the edge and comes down on it: the ring shows where */
     case'loom':face_(3);to=[14.8,4.4,-.20,.9,3.2];if(H.t>1.5){setHead('fall')}break;
