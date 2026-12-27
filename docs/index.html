@@ -1726,7 +1726,7 @@ function raidTick(dt,play){RAID.swv+=-(RAID.sw*14+RAID.swv*.5)*dt;RAID.sw+=RAID.
 /* where the pistol points: a line of sparks along the ground, bright once he will not turn any more */
 function raidGlow(vb){for(const e of FOES){const A=e.atk;if(!e.chief||!A?.shot||A.boom)continue;const u=A.t/A.d/A.a,k=u>AIMED?1.6:.5+.5*u,n=lite()?16:26;for(let i=0;i<n;i++){const d=1+i*14/n+(G.t*3%1)*14/n,x=e.p[0]+sin(e.yaw)*d,z=e.p[2]-cos(e.yaw)*d;if(walkable(x,z))spr([x,floorAt(x,z)+.07,z],.13,2.6*k*vb,.5*k*vb,.10*k*vb)}}}
 const AIMED=.62;
-function raidHud(bar){const e=FOES.find(e=>e.chief&&!e.dead&&!e.rise);if(!e)return;const w=min(300,VW-440),x=max(270,VW/2-w/2),m=x+w/2;bar(x,40,w,10,cl(e.hp/e.mx),'#e0705a');O.textAlign='center';O.font='600 18px "Crimson Pro",Georgia,serif';O.strokeStyle='#000a';O.lineWidth=4;O.strokeText((e.name||CHIEF),m,33);O.fillStyle='#f3e8d2';O.fillText((e.name||CHIEF),m,33)}
+function raidHud(bar){const e=FOES.find(e=>e.chief&&!e.dead&&!e.rise&&!e.sleep);if(!e)return;const w=min(300,VW-440),x=max(270,VW/2-w/2),m=x+w/2;bar(x,40,w,10,cl(e.hp/e.mx),'#e0705a');O.textAlign='center';O.font='600 18px "Crimson Pro",Georgia,serif';O.strokeStyle='#000a';O.lineWidth=4;O.strokeText((e.name||CHIEF),m,33);O.fillStyle='#f3e8d2';O.fillText((e.name||CHIEF),m,33)}
 /* ---------- Wayland's Forge: iron ore from the red rocks, weapon grades, and new weapons made to order ---------- */
 /* FORGE: where the house stands (its front looks toward the dirt track), where ore is tipped, and the red rocks by the track.
    The level ground and the yard are in shx.py, with the same numbers. Ore is a big thing: it is carried, rides in the cart and lies in the bin, never in the bag */
