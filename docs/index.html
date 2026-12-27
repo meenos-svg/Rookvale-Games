@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Rookvale City</title><meta name="robots" content="noindex">
+<title>Rookvale City</title><meta name="robots" content="noindex"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#20161a">
 <meta name="claude:search" content="Rookvale City is a first 3D look at a fantasy harbour town at night. You walk a hooded adventurer through cobbled streets, a market square and docks, past half-timbered houses, torches and townsfolk, row a small boat round the harbor to light five floating lanterns, step into a pub full of pirates and vikings, climb aboard a shipwreck and fight the drowned crew, fell trees and lead a mule and cart to a wind sawmill, mine ore and have a smith raise your weapons by a grade, build a small sailboat plank by plank and sail it with the wind, walk into a general store, a dark house by the quay and a chapel, ring a drowned bell and fight a kraken on a tower in the bay, hold the quay against a pirate raid, and can change the time of day. Third-person view, touch or keyboard. Also: storybook-style medieval town, WebGL, RPG prototype.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Crimson+Pro:wght@500;600;700&display=swap">
@@ -5438,4 +5438,7 @@ Object.assign(G,{LOOKS,LK,waterSeen,PRK,PADS,PARK,DUCK,parkAt,parkTick,duckPress
 function loop(t){requestAnimationFrame(loop);if(t-last<(G.state==='play'&&!G.sharp?13.6:30))return;const d=(t-last)/1000;last=t;if(d>1)return;sm+=(min(d,.05)-sm)*.2;tick(sm);timed(d)}
 boot().catch(e=>{console.error(e);$('load').hidden=false;if(!/graphics program|cannot|WebGL/.test(e.message))$('load').textContent='Something broke while starting: '+e.message});
 }
-</script></body></html>
+</script><script>(function update(V){/* ask the phone not to throw the saved game away when it runs low on space */navigator.storage?.persist?.().catch(()=>{});let b,at=0;
+  const look=async()=>{if(b||document.hidden||Date.now()-at<60000)return;at=Date.now();try{const r=await fetch('version.txt',{cache:'no-store'}),v=(await r.text()).trim();if(!r.ok||!/^[0-9a-f]{12}$/.test(v)||v===V||b)return;
+      b=document.createElement('button');b.id='newer';b.textContent='Update the game';b.style.cssText='background:#e9bd62;color:#1d1815';/* everything the page has loaded is asked for again, so old and new files never mix */b.onclick=async()=>{b.disabled=true;b.textContent='Updating';try{await Promise.all([location.href.split('#')[0],...performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.startsWith(location.origin)&&/\.js$/.test(n))].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.arrayBuffer())))}catch(e){}location.reload()};document.getElementById('go').after(b)}catch(e){}};
+  look();document.addEventListener('visibilitychange',look)})('ec537db27071')</script></body></html>
