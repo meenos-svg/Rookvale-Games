@@ -3730,8 +3730,8 @@ const WETS={
 const wet=(k,x,z,yaw,o={})=>({wet:k,s:9,p:[x,floorAt(x,z),z],yaw,home:yaw,o:3,ko:-.6,ph:1,v:0,size:1.9,gone:0,q:0,say:'',lines:[''],...o});
 /* the man he can talk to now */
 const wetNear=()=>FOLK.find(f=>f.wet&&WETS[f.wet]&&f.q!==undefined&&!f.rest&&hd(f,P)<(f.far||2.7));
-function wetUse(f){const W=WETS[f.wet],T=W.talk[f.q];SV.busy=G.t+1.3;f.nod=1;if(T){f.q++;f.say=T[1];whisper(.05);if(T[0]==='Say yes')note('A hundred families have lived here since. You say yes, she did.',5);return}
-  /* his name, said back to him */f.rest=.001;SV.rest=f;f.say='';say(W.n,3.2);bellS();whisper(.10);const k=f.wet;if(!SO.names.includes(k)){SO.names.push(k);gold(W.pay,add(f.p,[0,1.3,0]))}storyNext(k);/* the pier stays quiet until he has been back in the city */if(k==='tom')G.won=true;SV.fresh=W.i;SV.page=5.2}
+function wetUse(f){const W=WETS[f.wet],T=W.talk[f.q];SV.busy=G.t+1.3;f.nod=1;if(T){f.q++;f.say=T[1];whisper(.05);speak(f);if(T[0]==='Say yes')note('A hundred families have lived here since. You say yes, she did.',5);return}
+  /* his name, said back to him */f.rest=.001;SV.rest=f;f.say='';hush();say(W.n,3.2);bellS();whisper(.10);const k=f.wet;if(!SO.names.includes(k)){SO.names.push(k);gold(W.pay,add(f.p,[0,1.3,0]))}storyNext(k);/* the pier stays quiet until he has been back in the city */if(k==='tom')G.won=true;SV.fresh=W.i;SV.page=5.2}
 /* he goes: down on the ground if he stood, and into mist */
 function wetRest(f,dt){f.rest+=dt;const u=f.rest;f.sit_=min(1,(f.sit_||0)+dt/1.5);f.gone=ss(2.2,4.6,u);if(u>1.6&&R()<dt*46)pt(add(f.p,[rr(-.3,.3),rr(.1,1.1),rr(-.3,.3)]),[rr(-.12,.12),rr(.25,.8),rr(-.12,.12)],rr(1,2.2),rr(.014,.04),[.5,2.6,1.7],{d:.4});return f.gone>=1}
 /* sitting: low is how far the hips come down, out how far the feet stand in front */
