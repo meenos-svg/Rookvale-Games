@@ -96,7 +96,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #e9bd62;outline-offse
 <div class="shG"><button id="row">Take the rowboat</button><button id="yard">Build a sailboat</button><button id="kraken">Hunt the kraken</button><button id="war">Fight at sea</button><button id="raid">Fight pirates</button><button id="drg" hidden>See the dragon</button><button id="isleB">Sail to Lost Isle</button><button id="scorB">See the Badlands</button><button id="peakB">See the Highlands</button><button id="timber">Haul timber</button><button id="smith">Visit the smith</button><button id="king">The turned boat</button></div></div></section>
 <div id="film" hidden><i></i><i></i><div id="filmB"></div><div id="filmT"><b>Rookvale</b><span>The Old Crown</span></div><p id="filmC" aria-live="polite"></p><button id="filmS">Skip</button></div>
 <div id="load">Starting</div>
-</div><script>window.TOGETHER={"via":"supabase","url":"https://wyfaaqwkgfnilivbhvce.supabase.co","key":"sb_publishable_lg6ricBGBD16XvxwnS6LSA_kkVtGZDK"}</script><script src="knight.js?h=7bfde303c26050d4"></script><script src="royal_parts.js?h=e300b759459608ef"></script><script src="dragon.js?h=aee1d6655b6ff159"></script><script src="body.js?h=a67faf25c0845300"></script><script src="jack.js?h=9b38c95dc014b45f"></script><script src="icons.js?h=091e4ff7a7bbef1e"></script>
+</div><script>window.TOGETHER={"via":"supabase","url":"https://wyfaaqwkgfnilivbhvce.supabase.co","key":"sb_publishable_lg6ricBGBD16XvxwnS6LSA_kkVtGZDK"}</script><script src="knight.js?h=7bfde303c26050d4"></script><script src="royal_parts.js?h=e300b759459608ef"></script><script src="dragon.js?h=aee1d6655b6ff159"></script><script src="body.js?h=a67faf25c0845300"></script><script src="jack.js?h=9b38c95dc014b45f"></script><script src="icons.js?h=b2b8a7e0887c86f8"></script>
 <script>
 /* All GPU programs. C = shared code, LIT = shared lighting. */
 const V3='#version 300 es\nprecision highp float;precision highp int;precision highp sampler3D;precision highp sampler2DShadow;\n';
@@ -914,7 +914,7 @@ const critSnd=e=>sndPlay('crit',{at:e.p,v:.95});
 const blockSnd=(par,shield)=>sndPlay(par?'parry':shield?'shield':'block',{v:par?1:.85});
 /* ---------- voices ---------- */
 /* [voice, how high]. Bosses are deeper, and each one keeps a voice a little different from the next */
-const DINV={nipper:['big',2.1],sickle:['big',1.5],brood:['big',1.35],cwing:['big',1.85],shield:['boar',.58],clubtail:['boar',.46],longneck:['big',.56],hunger:['big',.80],scorp:['spider',.80],saltq:['spider',.48],basker:['spider',.60],carrion:['big',1.7],hyena:['coy',.80],worm:['big',.46],rimefang:['coy',.62],palem:['big',.95],rspider:['spider',.72],yeti:['big',.74],avalan:['big',.40],mammoth:['big',.50]};
+const DINV={nipper:['big',2.1],sickle:['big',1.5],brood:['big',1.35],cwing:['big',1.85],shield:['boar',.58],clubtail:['boar',.46],longneck:['big',.56],hunger:['big',.80],scorp:['spider',.80],saltq:['spider',.48],basker:['spider',.60],carrion:['big',1.7],hyena:['coy',.80],worm:['big',.46],rimefang:['coy',.62],palem:['big',.95],gloom:['wolf',.74],nightjaw:['wolf',.56],rspider:['spider',.72],yeti:['big',.74],avalan:['big',.40],mammoth:['big',.50]};
 function voiceOf(e){const w=e.wild,b=w?.bs,o=.94+.12*((e.o||0)*7.3%1),k=o*(w?.boss?.8:1);if(e.kr)return null;
   if(b==='coyote'||e.kind==='coyote')return['coy',k];/* the animals of Lost Isle: the big beasts' voices, higher for the small ones */const D=DINV[e.kind];if(D)return[D[0],D[1]*k];if(b)return b==='crawler'?['spider',k*.66]:[b,k*(e.kind==='hound'?1.12:1)];
   if(w?.gob)return['goblin',k];if(w?.orc)return['orc',k];if(w?.mire||e.kind==='drowned')return['dead',k];if(e.kind==='bones'||e.kind==='wisp')return null;if(e.kind==='crab')return['spider',k*1.4];if(w?.band||e.raid)return['man',e.chief?.86*o:o];
@@ -1216,6 +1216,9 @@ const LOOTS={
  worm:{boss:1,only:.13,bits:1,junk:[['junk10',1],['junk8',1]],part:1,parts:[['part39',1]],good:.8,goods:[['goods12',1],['goods11',1],['goods1',2]],gear:.85,gears:[['ring3',3],['cape3',2],['amulet2',2],['great',2],['bell',2],['off1',1],['off2',2]]},
  /* the Frostpeak Highlands (yeti.js) */
  rimefang:{only:.002,bits:.35,junk:[['junk1',5],['junk2',2],['junk10',2]],part:.11,parts:[['part40',1]],good:.08,goods:[['goods8',3],['goods1',2]],gear:.05,gears:[['cape2',2],['cape3',2],['ring2',2],['amulet2',2]]},
+ /* the Black Den (den.js) */
+ gloom:{only:.004,bits:.35,junk:[['junk8',3],['junk10',3]],part:.14,parts:[['part15',1]],good:.12,goods:[['goods8',2],['goods1',3]],gear:.09,gears:[['cape3',2],['ring3',2],['amulet2',2]]},
+ nightjaw:{boss:1,only:.10,bits:1,junk:[['junk10',1],['junk8',1]],part:1,parts:[['part15',1]],good:.8,goods:[['goods12',3],['goods1',2],['goods11',1]],gear:.9,gears:[['amulet2',3],['ring3',3],['cape3',3],['dane',2],['off2',2]]},
  palem:{boss:1,only:.06,bits:1,junk:[['junk10',1],['junk8',1]],part:1,parts:[['part40',1]],good:.6,goods:[['goods12',2],['goods1',2],['goods11',1]],gear:.75,gears:[['amulet2',3],['ring3',3],['cape3',3],['dane',1.5],['off2',2]]},
  rspider:{only:.002,bits:.35,junk:[['junk6',3],['junk3',2],['junk1',3]],part:.09,parts:[['part16',1]],good:.10,goods:[['goods11',2],['goods1',2]],gear:.05,gears:[['ring2',3],['amulet2',2],['ring3',.7]]},
  yeti:{only:.004,bits:.45,junk:[['junk1',4],['junk8',2],['junk10',3]],part:.16,parts:[['part41',1]],good:.12,goods:[['goods8',2],['goods11',2],['goods1',2]],gear:.11,gears:[['mace',2],['great',.6],['off3',2],['helmet5',2],['ring3',1]]},
@@ -3708,7 +3711,7 @@ function holShrine(t){const[x,z]=SHR,A=PI;t.at(x,TY,z,A);block(x,z,A,6.8,10.4,7)
 function hagHut(t){const[x,z]=HAG,y=hAt(x,z);t.at(x,y,z,1.25);for(const a of[-1,1])for(const b of[-1,1])t.beam([a*1.7,-1,b*1.7],[a*1.5,2.1,b*1.5],.28,WD);t.box(0,3.1,0,3.7,2.2,3.7,[.10,.078,.052],1,{rz:.04});for(const s of[-1,1])t.q([s*2.5,3.9,-2.4],[s*2.5,3.9,2.4],[.2,6.4,2.2],[.2,6.4,-2.2],[.10,.088,.05],7,[0,2,0]);windowAt(t,.5,3.2,1.86,0,1,.8,.9,1);t.beam([-1.2,1.9,2.6],[-1.2,0,3.4],.1,WD2);lantern(t,-1.3,2.9,2.3,.9);for(const[a,b,h]of[[5,-3,7],[-6,3,8.5]])deadTree(t,x+a,z+b,h)}
 function marshTrees(t,P){for(const[x,z,h]of P)if(hAt(x,z)>.5)deadTree(t,x,z,h)}
 /* the places of the Green Meadows (west.js) and the orcs' camp (orc.js). They stand here because wild.js puts its camps on them */
-const WSPOT={gate:[-84.3,17.6],cross:[-150,8],farm:[-118,54],gob:[-128,-72],hill:[-235,46],band:[-160,-165],burn:[-270,-335],cart:[-181,-112],ring:[-206,-62],wolf:[-189,96],coy:[-188,-47],web:[-84,176]};
+const WSPOT={gate:[-84.3,17.6],cross:[-150,8],farm:[-118,54],gob:[-128,-72],hill:[-235,46],band:[-160,-165],burn:[-270,-335],cart:[-181,-112],ring:[-206,-62],wolf:[-189,96],coy:[-188,-47],web:[-84,176],den:[-133,-207]};
 const OCAMP={at:[-170,168],r:13,gate:PI,want:0};
 const LANDS=[{sq:[0,2],f:bridge},{sq:[0,2],f:t=>marshTrees(t,[[-14,297,7],[17,304,8],[-30,310,6],[34,298,7],[12,322,6],[-20,334,8],[29,342,7],[-40,336,7.5],[48,322,8]])},{sq:[0,3],f:holGreen},{sq:[0,3],f:t=>{for(const i of[0,2,4,6])holHouse(t,i)}},{sq:[0,3],f:t=>{for(const i of[1,3,5,7])holHouse(t,i)}},{sq:[0,3],f:holShrine},{sq:[-1,3],f:hagHut},{sq:[0,3],f:t=>marshTrees(t,[[44,366,8],[-52,366,7],[46,404,7.5],[-50,408,6.5],[30,434,8],[-14,444,7],[12,452,8.5],[-44,440,7]])}];
 /* runs f with its own dice, always the same */
@@ -3881,6 +3884,9 @@ const KINDS={
   mammoth:{n:'Mammoth',seen:.4,many:'Mammoths',beast:1,bs:'mammoth',alive:1,roam:1,calm:1,clan:'mam',leash:42,lie:4,hp:1100,dmg:40,sight:0,v:2.6,reach:4.9,bulk:2.0,near:3.5,size:4.2,ks:3,wait:1.3,gold:[55,85],arm:.5,iron:0,flask:.35},
   wight:{n:'Barrow guard',many:'Barrow guards',band:1,b0:14,alive:1,roam:1,clan:'bar',hp:250,dmg:26,sight:13,gold:[17,28],wpn:.15,arm:.14,iron:.08,flask:.10},
   jarl:{n:'The Sleepless Jarl',many:'The Sleepless Jarl',band:1,b0:18,alive:1,boss:1,clan:'bar',hp:1750,dmg:37,sight:14,gold:[130,185],wpn:.25,arm:1,iron:.4,flask:.5},
+  /* the Black Den in the Green Meadows (den.js) */
+  gloom:{n:'Gloomfang',many:'Gloomfangs',beast:1,bs:'wolf',alive:1,roam:1,clan:'gloom',lie:1.8,hp:640,dmg:39,sight:14,v:4.6,reach:2.3,near:1.45,keep:3.6,size:1.72,ks:1.2,wait:1,gold:[45,70],arm:.18,iron:0,flask:.14},
+  nightjaw:{n:'Old Nightjaw',seen:.6,many:'Old Nightjaw',beast:1,bs:'wolf',alive:1,boss:1,clan:'gloom',lie:3,hp:3400,dmg:44,sight:9,v:4.4,reach:3.6,bulk:.8,near:2.5,keep:5.2,size:3.0,ks:2.2,wait:1.1,gold:[290,400],arm:1,iron:0,flask:.7},
   /* the walking dead (dead.js). undead: they are dead already (promo.js) */
   mire:{n:'Mire walker',many:'Mire walkers',beast:1,mire:1,undead:1,clan:'mire',lie:.9,hp:80,dmg:11,sight:11,v:1.9,reach:1.9,size:1.75,ks:1,wait:1.25,gold:[3,6],arm:.035,iron:.03,flask:.05},
   catch:{n:'The Catchpole',many:'The Catchpole',beast:1,mire:1,undead:1,boss:1,clan:'mire',lie:1.6,hp:700,dmg:24,sight:16,v:2.2,reach:3.5,size:2.75,ks:1.5,wait:1.5,gold:[45,70],arm:1,iron:.3,flask:.5},
@@ -4652,7 +4658,7 @@ westLand(WSPOT.cross,crossRoad,2);westLand(WSPOT.farm,farm);westLand(WSPOT.gob,g
 WAYL.push({id:'cross',n:'The Crossroads',at:[-144.6,13.6],yaw:-2.2},{id:'burn',n:'The Burned Valley',at:[-236.5,-247],yaw:-1.9});
 /* no tree on a road, in a camp or in the valley. In the open meadow they stand in groups, with grass between */
 const meadow=(x,z)=>x<-86&&x>-330&&z>-250&&z<190&&!inBurn(x,z,140),grove=(x,z)=>.5+.25*sin(x*.043+1.3)+.25*sin(z*.037-x*.021+.4)+.18*sin((x+z)*.071);
-function westPlace(){const C=[[WSPOT.gob,13],[WSPOT.hill,17],[WSPOT.band,15],[WSPOT.farm,24],[WSPOT.cross,13],[WSPOT.cart,5],[WSPOT.ring,10],[WSPOT.wolf,12],[WSPOT.coy,11],[WSPOT.web,11]],ok=(m,k)=>r=>r.x>-60&&r.z<100||!(wroadD(r.x,r.z)<3+m||C.some(([p,q])=>hypot(r.x-p[0],r.z-p[1])<q+m)||inBurn(r.x,r.z,64))&&!(k&&(inBurn(r.x,r.z,118)||meadow(r.x,r.z)&&grove(r.x,r.z)<.62));trs=trs.filter(ok(1,1));rocks=rocks.filter(ok(0,0))}
+function westPlace(){const C=[[WSPOT.gob,13],[WSPOT.hill,17],[WSPOT.band,15],[WSPOT.farm,24],[WSPOT.cross,13],[WSPOT.cart,5],[WSPOT.ring,10],[WSPOT.wolf,12],[WSPOT.coy,11],[WSPOT.web,11],[WSPOT.den,19]],ok=(m,k)=>r=>r.x>-60&&r.z<100||!(wroadD(r.x,r.z)<3+m||C.some(([p,q])=>hypot(r.x-p[0],r.z-p[1])<q+m)||inBurn(r.x,r.z,64))&&!(k&&(inBurn(r.x,r.z,118)||meadow(r.x,r.z)&&grove(r.x,r.z)<.62));trs=trs.filter(ok(1,1));rocks=rocks.filter(ok(0,0))}
 /* ---------- signs to read ---------- */
 function westAsk(){if(ROOM||P.row||P.dead||PUB.fade||G.fight||HL.carry||P.p[0]>-90)return'';return nearTo([-145.6,3.4],2.3)||nearTo(WARN,2.2)?'Read the sign':nearTo(WSPOT.cart,2.8)?'Look at the cart':nearTo(WSPOT.ring,2.6)?'Touch the stone':''}
 function westUse(){const a=westAsk();if(!a)return false;note(a==='Read the sign'?nearTo(WARN,3)?'“Turn round.” Whoever wrote it did not finish the second line.':'East: Rookvale. West: Goblin Hill. South: the Woods, and orcs. The board to the north has been turned to face the ground.':a==='Look at the cart'?'Two arrows in the seat, and every box is open. The tracks lead east, to the old tower.':'It is warm, like a loaf just out of the oven. Something hums, a long way down.',6.5);return true}
@@ -5603,6 +5609,24 @@ function peakTick(dt,play){const[x,y,z]=P.p;if(ROOM||z>-330)return;const k=peakA
 const PEAKZ=[['Cold Hearth',p=>pkTo('hold',p[0],p[2])<26],['The Frozen Ship',p=>pkTo('lake',p[0],p[2])<52],['The Barrow',p=>nearPk([26,-80],24)],['The Bone Field',p=>pkTo('herd',p[0],p[2])<36],['The Old One’s Cave',p=>pkTo('den',p[0],p[2])<40],['The White Rocks',p=>pkTo('wolves',p[0],p[2])<26],[PEAK_NAME,p=>inPeak(p[0],p[2])],['The Cold Climb',p=>onClimb(p[0],p[2])]].map(([n,f])=>[n,p=>!ROOM&&p[2]<-330&&f(p)]);
 /* straight there, from the menu */
 function peakGo(){if(G.fight||P.dead)return;if(ROOM||PUB.fade)leaveRoom();freeHands();if(P.row){P.row=0;$('hud').classList.remove('rowing');boatHome()}const q=pk(136,-6);P.p=[q[0],floorAt(...q),q[1]];P.yaw=-PI/2+.1;for(const e of FOES)e.gone=2;arrived();zone='';for(let i=0;i<LANDS.length;i++)landTick();go();cam.yaw=P.yaw;cam.pitch=-.06;cam.tp=[...P.p];G.co=null;G.idle=0}
+/* ---------- the Black Den: a place for strong heroes in an easy land ----------
+   A cave in the foot of the mountain, in the middle of the Green Meadows. Everything there is above level 80, while the goblins down the road are level 2: a new hero runs past and comes back for it later (Phillip said yes to such places). Black wolves, and Old Nightjaw who leads them. Their gems are better than anywhere else (GEMT.grade in gem.js).
+   Another such place: a camp with lv (level.js), far enough from every road (40 m), with something to see from afar that says keep out. */
+const DENA=1.95;/* the way from the camp to the cave */
+Object.assign(BLOOK,{gloom:{b:'wolf',k:1.40,c:[[.20,.20,.25],[.15,.15,.18],[.26,.23,.27]]},nightjaw:{b:'wolf',k:2.55,c:[[.16,.16,.21]],scar:1}});
+const DEN=[WSPOT.den[0]+sin(DENA)*13,WSPOT.den[1]+cos(DENA)*13];
+CAMPS.push({x:WSPOT.den[0],z:WSPOT.den[1],r:8,k:'gloom',lv:80,dark:0,i:CAMPS.length,gid:250,slots:Array.from({length:4},()=>({t:0,e:null}))},{x:WSPOT.den[0]+sin(DENA)*6,z:WSPOT.den[1]+cos(DENA)*6,r:1.5,k:'nightjaw',lv:85,dark:0,i:CAMPS.length+1,gid:251,slots:[{t:0,e:null}]});
+function blackDen(t){const was=seed;seed=7717;const[X,Z]=DEN,a=DENA+PI,R1=[.085,.082,.080];t.at(X,hAt(X,Z)-.8,Z,a,1);
+  /* the arch */const P_=[],n=12;for(let i=0;i<=n;i++){const u=i/n*PI;P_.push([[-cos(u)*4.6,5.9*sin(u)**.8,.5*sin(i*2.3)],1.7+.9*abs(cos(u))+.45*sin(i*1.9)])}redTube(t,P_,9,()=>mul(R1,.7+sr()*.5),.15,7);
+  /* the dark in it */const f=[];for(let i=0;i<=10;i++){const u=i/10*PI;f.push([-cos(u)*4.4,.2+5.5*sin(u)**.8,1.0])}for(let i=0;i<10;i++)t.q([0,.2,1.4],f[i],f[i+1],[0,.2,1.4],[.006,.006,.008],7,[0,2,9]);
+  /* stones hang from it like teeth */for(let i=0;i<11;i++){const u=.4+i/10*(PI-.8),x=-cos(u)*3.7,y=5.0*sin(u)**.8,l=.7+sr()*1.1;t.beam([x,y,-.5],[x*.97,y-l,-.6],.36,mul(R1,.8+sr()*.4),7,.02)}
+  for(const s of[-1,1])CIR.push([X+cos(a)*s*4.9,Z+sin(a)*s*4.9,2.3]);CIR.push([X+sin(DENA)*2.2,Z+cos(DENA)*2.2,3.2]);
+  for(const[d,r,s]of[[.62,12.5,1.9],[-.60,12.8,2.2],[1.0,11.5,1.2],[-1.02,12,1.4]]){const x=WSPOT.den[0]+sin(DENA+d)*r,z=WSPOT.den[1]+cos(DENA+d)*r;oreStoneGrey(t,x,z,s);CIR.push([x,z,s*.95])}
+  /* on the side one comes from: skulls on poles, and shields nobody came back for */for(const d of[-.75,-.25,.25,.75]){const b=DENA+PI+d,x=WSPOT.den[0]+sin(b)*14.5,z=WSPOT.den[1]+cos(b)*14.5;t.at(x,hAt(x,z),z,b);t.beam([0,-.4,0],[.08*d,2.3,0],.11,[.05,.04,.035],1);skull(t,.08*d,2.4,0,1.5);CIR.push([x,z,.3])}
+  for(const[p,q]of[[-5,3],[4,-6],[-2,-7]]){const x=WSPOT.den[0]+p,z=WSPOT.den[1]+q;t.at(x,hAt(x,z)+.02,z,p);t.cyl(0,.06,0,.42,.40,.07,12,[.09,.075,.07],6);t.beam([.6,.05,-.5],[1.4,.10,.3],.05,[.05,.04,.035],1)}
+  litter(t,...WSPOT.den,9,34);seed=was}
+westLand(WSPOT.den,blackDen);
+BTOLD.push(['den',()=>WSPOT.den,42,'Skulls on poles, and no goblin put them there. Nobody goes in there young and comes out old.']);
 /* ---------- the Drowned Man's Chest: it stands on a rock in the bay and makes one thing out of several ----------
    The rock itself is raised in shx.py (same place as CUB.at). Something holds the chest shut until its keeper is beaten, once for each hero; after that it is always free.
    What he puts in stays in his bag until he has read what will be gone and said yes, so closing the chest, or the game, loses nothing.
@@ -5824,8 +5848,8 @@ const GEMS=[
 /* what only gems give. gstorm and gcold are chances */
 Object.assign(STAT,{gfire:[1,1,v=>`Hits burn for ${v}% more`],gcold:[1,1,v=>`${v}% of hits slow a foe. Slowed foes take ${num1(v/2)}% more`],gstorm:[1,1,v=>`${v}% of hits call lightning on up to 3 foes`],gbane:[1,1,v=>`Hits poison for ${v}% more. It jumps on when he falls`],gholy:[1,1,v=>`+${v}% to the dead`],find:[1,1,v=>`${v}% more finds and gems`]});
 Object.assign(CAPS,{gcold:75,gstorm:60,find:75});
-const GEMT={/* how often one falls, by what he was, and how good it is */pack:.05,boss:.6,grade:[[.78,.19,.03,0,0],[.45,.33,.16,.06,0]],/* how often it is the kind that goes with him */own:.5,
- of:{orc:'ember',orcboss:'ember',crawler:'ember',wyrm:'ember',wolf:'rime',greyjaw:'rime',hound:'rime',crew:'storm',captain:'storm',kraken:'storm',pirate:'storm',bandit:'storm',harl:'storm',spider:'bog',weaver:'bog',toad:'bog',bog:'bog',mire:'tear',bones:'tear',drowned:'tear',catch:'tear',wisp:'tear',guard:'raven',castle:'raven',hunter:'raven',goblin:'raven',scorp:'bog',saltq:'bog',rspider:'bog',basker:'ember',worm:'ember',hyena:'storm',raider:'storm',sunthief:'storm',carrion:'raven',rimefang:'rime',palem:'rime',yeti:'rime',avalan:'rime',mammoth:'rime'},
+const GEMT={/* how often one falls, by what he was, and how good it is */pack:.05,boss:.6,grade:[[.78,.19,.03,0,0],[.45,.33,.16,.06,0]],/* the same for who is level 80 or more (level.js) */high:[[.35,.40,.20,.05,0],[.10,.30,.35,.20,.05]],/* how often it is the kind that goes with him */own:.5,
+ of:{orc:'ember',orcboss:'ember',crawler:'ember',wyrm:'ember',wolf:'rime',greyjaw:'rime',hound:'rime',crew:'storm',captain:'storm',kraken:'storm',pirate:'storm',bandit:'storm',harl:'storm',spider:'bog',weaver:'bog',toad:'bog',bog:'bog',mire:'tear',bones:'tear',drowned:'tear',catch:'tear',wisp:'tear',guard:'raven',castle:'raven',hunter:'raven',goblin:'raven',scorp:'bog',saltq:'bog',rspider:'bog',basker:'ember',worm:'ember',hyena:'storm',raider:'storm',sunthief:'storm',carrion:'raven',rimefang:'rime',palem:'rime',gloom:'raven',nightjaw:'raven',yeti:'rime',avalan:'rime',mammoth:'rime'},
  /* burning, poison: seconds; the lightning: share of the blow, to how many more */burnFor:4,baneFor:5,bolt:.5,more:2,
  /* what the gem cutter asks for the next socket of a piece, for a stone by grade, for taking one out; what the store pays */cut:[40,120,300],cost:[25,70],pry:[5,10,20,40,80],pay:[8,22,60,170,480]};
 for(const[n,G_]of GEMS.entries())for(const[g,w]of GEMG.entries()){const id=`gem${(n+1)*10+g+1}`;MOREITEMS.push(['gem',(n+1)*10+g+1,`${w} ${G_.n}`,g,0,id]);CURIO[id]=GEMT.pay[g]}
@@ -5841,7 +5865,7 @@ const gemWorth=c=>c.s?c.s.reduce((s,v)=>s+(v?14+gemGrade(v)*12:6),0):0,gemFree=c
 function gemBack(c){if(c.s)for(const[n,v]of c.s.entries())if(v){BAG['gem'+v]=min(99,(BAG['gem'+v]||0)+1);c.s[n]=0}}
 /* only what makes sense, from a save */const gemClean=(i,s)=>{if(!Array.isArray(s))return{};const L=s.slice(0,gemMax(i)).map(v=>isGem(v)?v:0);return L.length?{s:L}:{}};
 /* ---------- falling and being picked up ---------- */
-function gemFall(kind,p,boss,L=1){if(R()>=(boss?GEMT.boss:GEMT.pack)*L)return null;const own=GEMS.findIndex(q=>q.k===GEMT.of[kind]),n=own>=0&&R()<GEMT.own?own:floor(R()*GEMS.length),g=oneOf(GEMT.grade[boss?1:0].map((w,i)=>[i,w])),id=`gem${(n+1)*10+g+1}`;bitDrop(id,p);return id}
+function gemFall(kind,p,boss,L=1){if(R()>=(boss?GEMT.boss:GEMT.pack)*L)return null;const own=GEMS.findIndex(q=>q.k===GEMT.of[kind]),n=own>=0&&R()<GEMT.own?own:floor(R()*GEMS.length),g=oneOf((FLV[kind]>=80?GEMT.high:GEMT.grade)[boss?1:0].map((w,i)=>[i,w])),id=`gem${(n+1)*10+g+1}`;bitDrop(id,p);return id}
 const gemTint=v=>{const c=gemKind(v).c,m=max(...c);return c.map(x=>(.25+x/m)*(m<.3?1.1:2.6))};
 /* the first one he ever finds: what to do with it */
 function gemTold(){if(store.get('gem',0))return;store.set('gem',1);after(2.2,()=>note('Gems go into gear with a socket: tap one in your bag. Perrin Glass, in the armor shop on South Street, cuts sockets.',7))}
@@ -6681,7 +6705,7 @@ const SETP={
  raven:.35,flock:.22,flockGap:.75,flockR:9,flockN:7,
  wolf:.45,wolfR:11,wolfV:7.2,wolfRest:.75};
 /* who leaves the pieces. boss: chance of a piece for each win, and for certain with every so many; pack: the chance from each of his kind. The names are the loot kinds of LOOTS, and 'rook' (castle.js) */
-const SETFALL={boss:.22,sure:5,pack:.008,of:{weaver:['bone',1],spider:['bone'],harl:['storm',1],bandit:['storm'],orcboss:['magma',1],orc:['magma'],crawler:['magma'],rook:['rook',1],guard:['rook'],greyjaw:['frost',1],wolf:['frost'],saltq:['magma',1],raider:['storm'],worm:['magma',1],palem:['frost',1],rimefang:['frost'],avalan:['frost',1],jarl:['bone',1],wight:['bone'],rspider:['bone']}},SETFN=store.get('setfall',null)||{};
+const SETFALL={boss:.22,sure:5,pack:.008,of:{weaver:['bone',1],spider:['bone'],harl:['storm',1],bandit:['storm'],orcboss:['magma',1],orc:['magma'],crawler:['magma'],rook:['rook',1],guard:['rook'],greyjaw:['frost',1],wolf:['frost'],saltq:['magma',1],raider:['storm'],worm:['magma',1],palem:['frost',1],nightjaw:['frost',1],gloom:['frost'],rimefang:['frost'],avalan:['frost',1],jarl:['bone',1],wight:['bone'],rspider:['bone']}},SETFN=store.get('setfall',null)||{};
 /* ---------- what he wears ---------- */
 const SETK=Object.keys(SETS),BODY4=['helmet','chest','gloves','boots'],setBy=v=>SETK.find(k=>SETS[k].v===v),/* as it is for his class */setOf=k=>{const S=SETS[k],c=S.cls?.[PRO.c];return c?{...S,...c}:S};
 const setN=k=>{const S=SETS[k];if(S.only&&!S.only.includes(PRO.c))return 0;let n=0;for(const s of BODY4)if(GEAR[s]===S.v)n++;return n};
@@ -7217,7 +7241,7 @@ const shId=()=>SH.ids=SH.ids%1e6+1;
 /* g.sea: the ships of warship.js, seen and run from a boat as well */const shHere=g=>(!ROOM||inCastle())&&(!P.row||!!g?.sea)&&!inFilm();
 /* zone: from where it is seen. core: from where it can be run. me: he can see it at all. can: his phone can run it. foes: its monsters */
 const shG=(id,o)=>({id,run:0,term:0,top:0,by:'',heard:-99,wait:0,free:0,...o});
-/* the camps' numbers leave out 20 to 29: the castle has some of them */
+/* the camps' numbers leave out 20 to 29: the castle has some of them. They go up to 255 */
 const SHG=[...CAMPS.map((C,i)=>C.g=shG(C.gid??(i<20?i:i+10),{C,zone:q=>C.isle?inIsle(q[0],q[2]):outCity(q)&&hypot(q[0]-C.x,q[2]-C.z)<WILD.far[0]+34,core:q=>C.isle?inIsle(q[0],q[2]):outCity(q)&&hypot(q[0]-C.x,q[2]-C.z)<WILD.far[lite()?0:1],me:()=>!G.fight,can:()=>!campOff(C)||C.slots.some(s=>s.e),foes:()=>C.slots.map(s=>s.e).filter(e=>e&&!e.dead)})),
   WYF.g=shG(60,{zone:q=>hypot(q[0]-WY_.home[0],q[2]-WY_.home[1])<115,core:q=>hypot(q[0]-WY_.home[0],q[2]-WY_.home[1])<WY_.leave,me:()=>!!WYRM_ON,can:()=>!!WYR.J,foes:()=>WYF.e?[WYF.e]:[]}),
   HN.g=shG(61,{zone:q=>huntLand(q[0],q[2],24),core:q=>huntLand(q[0],q[2]),me:()=>HUNT_ON,can:()=>HU.on&&(isDark()||!!HUNT.day),foes:()=>HN.e&&!HN.e.dead?[HN.e]:[]}),
@@ -7265,8 +7289,8 @@ function shOut(s){if(!TOG.on)return;const L=shOut_(),x={};if(SH.hits.length)s.z=
   if(L.length||x.w)s.x=x}
 const shSent=()=>{SH.say=SH.rel=0};
 /* ---------- what comes in, all of it checked ---------- */
-const GENN=[1,1e6],FARN=[-1050,800],SIDN=[0,1023];
-const goodShare=x=>!!x&&(x.g===undefined||rowsOk(x.g,2,SHG.length,[[0,127],[1,1e6]]))&&(x.w===undefined||rowsOk(x.w,2,8,[SIDN,GENN]))&&(x.f===undefined||rowsOk(x.f,17,SHT.most,[SIDN,GENN,[0,3],FARN,FARN,[-4,4],[0,5000],[0,9],[-1,3],LOTN,[-1,1],[0,1e6],[-1,2],[.2,4],[0,4],[0,3],[0,1]])&&x.f.every(r=>int(r[2],0,3)&&int(r[12],-1,2)&&int(r[15],0,3)))&&(x.d===undefined||goodWyrm(x.d))&&(x.h===undefined||goodHunt(x.h))&&(x.c===undefined||goodHall(x.c))&&(x.o===undefined||goodGarg(x.o))&&(x.b===undefined||goodHorde(x.b))&&(x.v===undefined||goodSea(x.v));
+const GENN=[1,1e6],FARN=[-1050,800],SIDN=[0,2047];
+const goodShare=x=>!!x&&(x.g===undefined||rowsOk(x.g,2,SHG.length,[[0,255],[1,1e6]]))&&(x.w===undefined||rowsOk(x.w,2,8,[SIDN,GENN]))&&(x.f===undefined||rowsOk(x.f,17,SHT.most,[SIDN,GENN,[0,3],FARN,FARN,[-4,4],[0,5000],[0,9],[-1,3],LOTN,[-1,1],[0,1e6],[-1,2],[.2,4],[0,4],[0,3],[0,1]])&&x.f.every(r=>int(r[2],0,3)&&int(r[12],-1,2)&&int(r[15],0,3)))&&(x.d===undefined||goodWyrm(x.d))&&(x.h===undefined||goodHunt(x.h))&&(x.c===undefined||goodHall(x.c))&&(x.o===undefined||goodGarg(x.o))&&(x.b===undefined||goodHorde(x.b))&&(x.v===undefined||goodSea(x.v));
 function shHear(m,s){const x=goodShare(s.x)?s.x:null,now=clockS(),said=new Set(x?.g?.map(r=>r[0]));
   /* what he ran until now is free */for(const g of SHG)if(g.by===m.id&&!said.has(g.id)){g.by='';g.free=1;g.wait=0}
   if(x){for(const[sid,gen]of x.w||[])shEnd(sid,gen,shFoe(sid,gen));const h=[lite()?0:1,TOG.since,TOG.lot],L=[];
@@ -7815,6 +7839,7 @@ function hudButtons(){const w='sword'+max(0,WPN.indexOf(P.wp)),o=offOf(P),s=o?.s
    A camp with lv has monsters of that level whatever their kind: health, damage and gold grow with it (LVG). That is how a land gets a place for strong heroes: {...,k:'goblin',lv:80}. Such a place is left out of LANDLV.
    A kind in no list gets a level worked out from its health, so that nothing stands there without one. leveltest.js finds it */
 const FLV={goblin:2,boar:3,coyote:4,hound:6,wolf:7,bandit:10,gobking:12,warboar:12,harl:16,greyjaw:18,
+  /* the Black Den, for strong heroes (den.js) */gloom:80,nightjaw:85,
   mire:8,crab:9,spider:10,wisp:11,toad:14,bones:16,drowned:17,weaver:20,orc:22,catch:24,bog:25,orcboss:30,
   reaver:20,mate:26,crawler:27,
   nipper:34,cwing:38,sickle:41,shield:46,brood:48,clubtail:49,longneck:54,hunger:58,
@@ -7877,6 +7902,7 @@ const PLACES=[
   {n:'The Last Farm',at:WSPOT.farm,i:'door',near:16,t:'The only house outside the west wall. Cabbages, and a scarecrow.'},
   {n:'The Goblin Camp',at:WSPOT.gob,i:'tent',big:1,near:18,t:'A few goblins in tents made of old sails. A good place to start.'},
   {n:'Goblin Hill',at:WSPOT.hill,i:'tent',big:1,near:20,t:'The big camp. Their king wears a crown of forks and does not share.'},
+  {n:'The Black Den',at:WSPOT.den,i:'skull',big:1,near:18,t:'A cave with black wolves in it, level 80 and up. Run past it now. Come back when you are strong.'},
   {n:'The Howling Stones',at:WSPOT.wolf,i:'skull',big:1,near:18,t:'A pack of wolves lives among these rocks, and Old Greyjaw leads it.'},
   {n:'The Laughing Field',at:WSPOT.coy,i:'skull',big:1,near:18,t:'Coyotes have their den here. At night it sounds like people laughing in the dark.'},
   {n:'The Weaver’s Hollow',at:WSPOT.web,i:'skull',big:1,near:18,t:'Dead pines, tied to each other with thread as thick as rope.'},
@@ -9164,4 +9190,4 @@ BOX.start(()=>{const s=document.createElement('script');s.textContent=document.g
       b=document.createElement('button');b.id='newer';b.textContent='Update the game';b.style.cssText='background:#e9bd62;color:#1d1815';b.onclick=async()=>{b.disabled=true;b.textContent='Updating';/* past the browser's own cache */try{await(await fetch(location.href.split('#')[0],{cache:'reload'})).text()}catch(e){}location.reload()};document.getElementById('go').after(b)}catch(e){}};
   look();document.addEventListener('visibilitychange',look);
   /* keep the files on the phone, once the game runs so it does not slow the start. The page is asked for once more and handed over only if it is still this version */
-  const sw=navigator.serviceWorker;if(sw){const go=async()=>{if(!window.G?.ready)return setTimeout(go,2000);try{await sw.register('sw.js',{updateViaCache:'none'});const w=(await sw.ready).active,html=await(await fetch('./',{cache:'no-cache'})).text();if(html.includes(`('${V}',[`))w.postMessage({keep:KEEP,v:V,html})}catch(e){}};setTimeout(go,4000)}})('1aa60c086d6e',["knight.js?h=7bfde303c26050d4","royal_parts.js?h=e300b759459608ef","dragon.js?h=aee1d6655b6ff159","body.js?h=a67faf25c0845300","jack.js?h=9b38c95dc014b45f","icons.js?h=091e4ff7a7bbef1e","kraken.js?h=5b521cc8aedb821e","gargoyle.js?h=844841926a90aa18","trollbody.js?h=801970e537d7203c","riderbody.js?h=1237b269107298ca","bonesbody.js?h=1ca8c3446f17d401","viking.js?h=58c0388d06e1caa8","pirate.js?h=57225ab3cc2e2ecf","wayland.js?h=8b9429739d568bc2","guard.js?h=2441eb7e2c598bb0","dockhand.js?h=f4a7639bd39b5b35","rook.js?h=8baf54989cc288c9","frost.js?h=2e61ed5c04acc670","bone.js?h=71cabda93056df34","storm.js?h=ccd23f0ec2d2bf02","magma.js?h=6bb1ee7aa14b93ac","scythe.js?h=e918d3c95cf2c324","skullham.js?h=81640d66438b22ec","lavasword.js?h=8ea04c2fd76e4d5e","gemaxe.js?h=3196e71ca1e3aa6b","firescythe.js?h=abf272159440fd26","rooksword.js?h=5818d5d3ca40f7dc","sickle.js?h=7f36816a3af2eefe","saber.js?h=77b0a82e872cac57","molten.js?h=d5b5dbaaa7f37501","voices.js?h=35a89f27315b37d8","sounds.js?h=25d1e195197b20d0","newhero.js?h=7f1bcdce16f3084f","world.js?h=a73f0be850916b92","orcbody.js?h=967c6d86601b241c","hunterbody.js?h=027e591a23645ab4","jaw.js?h=cbf3549f498db33f"])</script></body></html>
+  const sw=navigator.serviceWorker;if(sw){const go=async()=>{if(!window.G?.ready)return setTimeout(go,2000);try{await sw.register('sw.js',{updateViaCache:'none'});const w=(await sw.ready).active,html=await(await fetch('./',{cache:'no-cache'})).text();if(html.includes(`('${V}',[`))w.postMessage({keep:KEEP,v:V,html})}catch(e){}};setTimeout(go,4000)}})('69a05d812232',["knight.js?h=7bfde303c26050d4","royal_parts.js?h=e300b759459608ef","dragon.js?h=aee1d6655b6ff159","body.js?h=a67faf25c0845300","jack.js?h=9b38c95dc014b45f","icons.js?h=b2b8a7e0887c86f8","kraken.js?h=5b521cc8aedb821e","gargoyle.js?h=844841926a90aa18","trollbody.js?h=801970e537d7203c","riderbody.js?h=1237b269107298ca","bonesbody.js?h=1ca8c3446f17d401","viking.js?h=58c0388d06e1caa8","pirate.js?h=57225ab3cc2e2ecf","wayland.js?h=8b9429739d568bc2","guard.js?h=2441eb7e2c598bb0","dockhand.js?h=f4a7639bd39b5b35","rook.js?h=8baf54989cc288c9","frost.js?h=2e61ed5c04acc670","bone.js?h=71cabda93056df34","storm.js?h=ccd23f0ec2d2bf02","magma.js?h=6bb1ee7aa14b93ac","scythe.js?h=e918d3c95cf2c324","skullham.js?h=81640d66438b22ec","lavasword.js?h=8ea04c2fd76e4d5e","gemaxe.js?h=3196e71ca1e3aa6b","firescythe.js?h=abf272159440fd26","rooksword.js?h=5818d5d3ca40f7dc","sickle.js?h=7f36816a3af2eefe","saber.js?h=77b0a82e872cac57","molten.js?h=d5b5dbaaa7f37501","voices.js?h=35a89f27315b37d8","sounds.js?h=25d1e195197b20d0","newhero.js?h=7f1bcdce16f3084f","world.js?h=a73f0be850916b92","orcbody.js?h=967c6d86601b241c","hunterbody.js?h=027e591a23645ab4","jaw.js?h=cbf3549f498db33f"])</script></body></html>
