@@ -262,7 +262,7 @@ float f=exp(-a/9500.);c=c*f;T=mix(1.,T,f);vec4 n=vec4(c,T);
 if(old)n=mix(texture(uPrev,w),n,.2);o=n;}`;
 /* ---- lighting used by everything solid ---- */
 const LIT=C+CLOUD+`
-uniform sampler2D uSky,uNT,uHS,tN,tR,tG;uniform sampler2DShadow uS0,uS1;uniform mat4 uM0,uM1;uniform vec3 uEye,uL,uLC,uLm;uniform vec4 uLi[14];uniform int uLn;uniform vec4 uBl[6];uniform float uNight,uRefl,uHaze;
+uniform sampler2D uSky,uNT,uHS,tN,tR,tG;uniform sampler2DShadow uS0,uS1;uniform mat4 uM0,uM1;uniform vec3 uEye,uL,uLC,uLm;uniform vec4 uLi[14];uniform vec3 uLq[14];uniform int uLn;uniform vec4 uBl[6];uniform float uNight,uRefl,uHaze;
 #ifdef LITE
 #define uRefl 0.
 #endif
@@ -282,7 +282,7 @@ vec3 a=(uM0*vec4(P+N*.06,1.)).xyz*.5+.5;vec2 e=abs(a.xy-.5);if(max(e.x,e.y)<.485
 return m*(1.-.72*covS(P.xz+uL.xz/max(uL.y,.12)*(900.-P.y)));}
 float D_(float nh,float a){float d=nh*nh*(a*a-1.)+1.;return a*a/(PI*d*d);}
 vec3 bump(vec3 N,vec3 P,float h){vec3 x=dFdx(P),y=dFdy(P),r1=cross(y,N),r2=cross(N,x);float d=dot(x,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);vec3 q=abs(d)*N-g;float l=dot(q,q);return l>1e-14?q/sqrt(l):N;}
-const vec4 LBOX=vec4(-448.,-512.,640.,1088.);uniform sampler2D uLp;uniform float uPn;
+const vec4 LBOX=vec4(-448.,-512.,640.,1600.);uniform sampler2D uLp;uniform float uPn;
 /* where the lamplight at P comes from, and how strong it is there. In the picture it was worked out 2 m below the lamps; the first line makes that right for the height of P */
 vec4 lamplight(vec3 P){vec4 m=textureLod(uLp,(P.xz-LBOX.xy)/LBOX.zw,0.);if(m.w<.002)return vec4(0,1,0,0);vec3 g=vec3(m.x/m.w,m.z/m.w-P.y,m.y/m.w);float at=m.w/max(1.+.3*min(m.w,.7)*(g.y*g.y-4.),.2);/* many lamps close together do not burn the wall white */at=at<.9?at:.9+(at-.9)*.5;
 #ifndef LITE
@@ -295,14 +295,14 @@ vec3 lit(vec3 A,float rg,vec3 f0,vec3 N,vec3 V,vec3 P,float ao,float sh){float n
 vec3 c=(A/PI+f0*D_(sat(dot(N,H)),a)*.25)*sat(dot(N,uL))*uLC*sh;vec3 up=normalize(N+vec3(0,.35,0));c+=A*ao*2.3*(sky(up,4.)+uLC*vec3(.022,.024,.014)*(1.-.6*up.y));
 vec3 R=reflect(-V,N);R.y=abs(R.y);float g5=1.-nv;g5*=g5*g5*g5;c+=(f0+(max(vec3(1.-rg),f0)-f0)*g5)*ao*sky(R,1.+rg*4.)*(1.-rg*.55);
 if(uPn>.5){vec4 g=lamplight(P);float w=sat(dot(N,g.xyz)*.78+.22);c+=uLm*g.w*w*w*(A+f0*.6*ao);}
-for(int i=0;i<14;i++){if(i>=uLn)break;vec3 g=uLi[i].xyz-P;float q=dot(g,g);if(q>620.)continue;float k=1.-q/620.;float w=sat(dot(N,g)*inversesqrt(q)*.78+.22);c+=uLm*(uLi[i].w/(.55+q*.30)*k*k*w*w)*(A+f0*.6*ao);}
+for(int i=0;i<14;i++){if(i>=uLn)break;vec3 g=uLi[i].xyz-P;float q=dot(g,g);if(q>620.)continue;float k=1.-q/620.;float w=sat(dot(N,g)*inversesqrt(q)*.78+.22);c+=uLm*uLq[i]*(uLi[i].w/(.55+q*.30)*k*k*w*w)*(A+f0*.6*ao);}
 #else
 vec3 lit(vec3 A,float rg,vec3 f0,vec3 N,vec3 V,vec3 P,float ao,float sh){float nl=sat(dot(N,uL)),nv=max(dot(N,V),.04);vec3 H=normalize(uL+V);float nh=sat(dot(N,H)),vh=sat(dot(V,H)),a=max(rg*rg,.05),k=(rg+1.)*(rg+1.)/8.;
 vec3 F=f0+(1.-f0)*pow(1.-vh,5.);float G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k)*4.);vec3 c=(A/PI+F*D_(nh,a)*G)*nl*uLC*sh;
 vec3 up=normalize(N+vec3(0,.35,0));c+=A*ao*2.3*(sky(up,4.)+uLC*vec3(.022,.024,.014)*(1.-.6*up.y));
 vec3 R=reflect(-V,N);R.y=abs(R.y);vec3 Fa=f0+(max(vec3(1.-rg),f0)-f0)*pow(1.-nv,5.);c+=Fa*ao*sky(R,1.+rg*4.)*(1.-rg*.55);
 if(uPn>.5){vec4 g=lamplight(P);if(g.w>.002){float w=sat(dot(N,g.xyz)*.78+.22);vec3 h=normalize(g.xyz+V);c+=uLm*g.w*(A*w*w+f0*D_(sat(dot(N,h)),max(a,.09))*sat(dot(N,g.xyz))*.55*ao);}}
-for(int i=0;i<14;i++){if(i>=uLn)break;vec3 g=uLi[i].xyz-P;float q=dot(g,g);if(q>620.)continue;float at=uLi[i].w/(.55+q*.30)*pow(sat(1.-q/620.),2.);g=normalize(g);float w=sat(dot(N,g)*.78+.22);vec3 h=normalize(g+V);c+=uLm*at*(A*w*w+f0*D_(sat(dot(N,h)),max(a,.09))*sat(dot(N,g))*.55*ao);}
+for(int i=0;i<14;i++){if(i>=uLn)break;vec3 g=uLi[i].xyz-P;float q=dot(g,g);if(q>620.)continue;float at=uLi[i].w/(.55+q*.30)*pow(sat(1.-q/620.),2.);g=normalize(g);float w=sat(dot(N,g)*.78+.22);vec3 h=normalize(g+V);c+=uLm*uLq[i]*at*(A*w*w+f0*D_(sat(dot(N,h)),max(a,.09))*sat(dot(N,g))*.55*ao);}
 #endif
 if(N.y>.5){float k=1.;for(int i=0;i<6;i++){vec3 d=P-uBl[i].xyz;float r=uBl[i].w;if(r>0.&&abs(d.y)<.5)k*=1.-.62*exp(-dot(d.xz,d.xz)/(r*r))*smoothstep(.09,.02,d.y);}c*=k;}return c;}
 float fogT(vec3 e,vec3 rd,float d){float dy=rd.y*d/140.;float k=abs(dy)<.001?1.:(1.-exp(-dy))/dy;return uHaze*exp(-e.y/140.)*d*k;}
@@ -739,7 +739,7 @@ float sh=shadow(P,n),nv=sat(dot(n,V));vec3 c=lit(t,rg,f0,n,V,P,ao,sh);
 float ed=pow(1.-nv,3.);c+=sh_*ed*ao*(sky(n,3.)*.8+uLC*(.05+.16*sat(dot(n,uL)))*sh);c+=t*uLC*sh*thin*sat(-dot(n,uL))*.45;c+=t*sky(normalize(n+vec3(0,.6,0)),4.)*.7*ngt;
 o=vec4(seen(c+em*uGlo,P),1.);}`;
 
-const V_LP=V3+`const vec4 LBOX=vec4(-448.,-512.,640.,1088.);layout(location=0)in vec4 a;out vec2 d;flat out vec4 k;void main(){d=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*25.;k=a;gl_Position=vec4((a.xz+d-LBOX.xy)/LBOX.zw*2.-1.,0.,1.);}`;
+const V_LP=V3+`const vec4 LBOX=vec4(-448.,-512.,640.,1600.);layout(location=0)in vec4 a;out vec2 d;flat out vec4 k;void main(){d=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*25.;k=a;gl_Position=vec4((a.xz+d-LBOX.xy)/LBOX.zw*2.-1.,0.,1.);}`;
 const F_LP=V3+`in vec2 d;flat in vec4 k;out vec4 o;void main(){float q=dot(d,d),z=max(1.-q/620.,0.),a=k.w/(1.75+q*.30)*z*z;o=vec4(-d*a,k.y*a,a);}`;
 const F_CV=C+CLOUD+`uniform vec3 uCvo;in vec2 uv;out vec4 o;void main(){o=vec4(cov2(uCvo.xy+(uv-.5)*uCvo.z),0.,0.,1.);}`;
 </script><script type="text/plain" id="MAIN">
@@ -998,12 +998,15 @@ const drawWater=()=>{for(const w of WQ){const ask=!w.wait;if(ask)gl.beginQuery(g
    Lamps that stand still are painted: LP is a picture of the land from above (LBOX in shx.py) that says for every spot how strong the lamplight is and where it comes from.
    lamplight() in the shaders reads it once, however many lamps there are. It is painted again when a lamp goes on, off or away.
    A lamp that has ever moved (the rider's lantern, a glowing weapon) or got stronger or weaker in the last second and a half is live: worked out for every dot, at most `lamps` in QS of them.
-   In rooms every lamp is live, and so is one outside LBOX */
-const LBOX=[-448,-512,640,1088],LP={key:'',n:0,vao:null,buf:null,rt:null},CV={rt:null,fr:-99,o:[1e9,0,4600]};
+   So is a lamp with a cold color (`c`), because the picture knows only the color of flames. In rooms every lamp is live, and so is one outside LBOX */
+const LBOX=[-448,-512,640,1600],LP={key:'',n:0,vao:null,buf:null,rt:null},CV={rt:null,fr:-99,o:[1e9,0,4600]};
 const inLB=p=>p[0]>LBOX[0]+26&&p[0]<LBOX[0]+LBOX[2]-26&&p[2]>LBOX[1]+26&&p[2]<LBOX[1]+LBOX[3]-26;
+/* the color of a live lamp against the color of flames, as bright as those. In a room the light of the whole room has a color already, so only what he carries (tint) differs there */
+const LUM=[.2126,.7152,.0722],lumOf=c=>c[0]*LUM[0]+c[1]*LUM[1]+c[2]*LUM[2],NOTINGE=[1,1,1];
+function lampTint(l){const c=l.c,m=FU.uLm;if(!c||ROOM&&!l.tint||!(m[0]>0&&m[1]>0&&m[2]>0))return NOTINGE;const k=lumOf(m)/max(lumOf(c),.05),top=2*max(m[0],m[1],m[2]);return c.map((v,i)=>min(v*k,top)/m[i])}
 /* which lamps are live now; the others are painted */
 function lampSort(){const live=[],still=[];for(const l of LAMPS){const w=l.off||l.dim?0:l.w,q=l.was;if(!q)l.was=[l.p[0],l.p[1],l.p[2],w,-9,0];else if(abs(q[0]-l.p[0])+abs(q[1]-l.p[1])+abs(q[2]-l.p[2])>.004){q[5]=1;q[0]=l.p[0];q[1]=l.p[1];q[2]=l.p[2];q[3]=w}else if(abs(q[3]-w)>.004){q[3]=w;q[4]=G.t}
-    if(G.t<l.was[4])l.was[4]=-9;if(w<=0||l.p[1]<-20)continue;(l.was[5]||G.t-l.was[4]<1.5||!inLB(l.p)?live:still).push(l)}
+    if(G.t<l.was[4])l.was[4]=-9;if(w<=0||l.p[1]<-20)continue;(l.was[5]||l.c&&l.c[2]>l.c[0]*.5||G.t-l.was[4]<1.5||!inLB(l.p)?live:still).push(l)}
   return[live,still]}
 function lampPaint(still){const s=lite()?1.6:.8;if(LP.s!==s){LP.s=s;LP.key='';if(LP.rt){gl.deleteTexture(LP.rt.t);gl.deleteFramebuffer(LP.rt.f)}LP.rt=target(LBOX[2]/s|0,LBOX[3]/s|0);LP.buf=gl.createBuffer();LP.vao=gl.createVertexArray();gl.bindVertexArray(LP.vao);gl.bindBuffer(gl.ARRAY_BUFFER,LP.buf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);gl.vertexAttribDivisor(0,1);FU.uLp=LP.rt.t}
   let key='';for(const l of still)key+=l.p[0].toFixed(2)+l.p[2].toFixed(2)+l.w.toFixed(2);if(key===LP.key)return;LP.key=key;LP.n++;
@@ -1402,7 +1405,7 @@ function chainOf(f,a,b){const n=CHAIN.n,l=CHAIN.l;let C=f.chain;if(!C||G.t-C.t>.
     for(let i=0;i<n;i++){const p=C.p[i],q=C.p[i+1],d=sub(q,p),L=len(d)||.001;if(L<=l)continue;/* it can hang loose, but not stretch */const e=(L-l)/L*(i===0||i===n-1?1:.5);if(i>0)for(let j=0;j<3;j++)p[j]+=d[j]*e;if(i<n-1)for(let j=0;j<3;j++)q[j]-=d[j]*e}
     /* it stays out of him and off the ground */for(let i=1;i<n;i++){const p=C.p[i],x=p[0]-f.p[0],z=p[2]-f.p[2],r=hypot(x,z);if(r<.25&&p[1]<f.p[1]+1.6){const F=cw(f,[0,0,1]),s=x*F[0]+z*F[2],X=x-F[0]*s,Z=z-F[2]*s,t=sqrt(max(0,.0625-X*X-Z*Z));p[0]=f.p[0]+X+F[0]*t;p[2]=f.p[2]+Z+F[2]*t}if(p[1]<y0)p[1]=y0}}
   let r=cw(f,[0,0,1]);for(let i=0;i<n;i++){const p=C.p[i],d=sub(C.p[i+1],p),L=len(d);if(L<.01)continue;const m=WM(p,d,r);for(const e of[4,5,6])m[e]*=L/l;plist.push(['chlink',m])}}
-let relDue=0;const relLight={p:[0,-50,0],w:.6,o:5,halo:.01,plain:1,off:1};LAMPS.push(relLight);
+let relDue=0;const relLight={p:[0,-50,0],w:.6,o:5,halo:.01,plain:1,tint:1,off:1};LAMPS.push(relLight);
 function relFx(dt){relLight.off=1;relDue+=dt*(lite()?9:26);const n=min(3,floor(relDue));relDue-=floor(relDue);for(const w of RELK)for(const m of relRows[w]||[]){const c=[m[12],m[13],m[14]],d=dist(c,cam.p);if(d>22)continue;if(G.stop>0)continue;for(let i=0;i<n;i++)RELFX[w]?.(m,i);
   if(P.wp===w&&P.wm===m){const L=RELS[w];relLight.p=relAt(m,L.at);relLight.c=L.light;relLight.w=L.lw*(w==='skullham'||w==='saber'?.75+.5*R():.92+.12*sin(G.t*5));relLight.off=0}}}
 function relGlow(vb){for(const w of RELK){if(!RELON[w].on)continue;for(const m of relRows[w]||[]){if(dist([m[12],m[13],m[14]],cam.p)>40)continue;const f=w==='skullham'||w==='saber'?.8+.35*R():.9+.14*sin(G.t*4.3);for(const[p,s,c]of RELS[w].halo)spr(relAt(m,p),s,c[0]*vb*f,c[1]*vb*f,c[2]*vb*f,1)}}}
@@ -8896,14 +8899,14 @@ function update(dt){G.t+=dt;G.dt=dt;filmAfter(dt);dockTick();jawTick();relTick()
   for(const p of parts){p.l-=dt;p.v[1]+=p.g*dt;const k=exp(-p.d*dt);p.v=mul(p.v,k);p.p=add(p.p,p.v,dt)}for(let i=parts.length;i--;)if(parts[i].l<=0){parts[i]=parts[parts.length-1];parts.pop()}}
 
 /* ---------- frame ---------- */
-let fr=0,PVP=null,lastSun=null,hsK=0;FU.uLi=new Float32Array(56);
+let fr=0,PVP=null,lastSun=null,hsK=0;FU.uLi=new Float32Array(56);FU.uLq=new Float32Array(42);
 function sunState(){const h=G.hour%24,a=(h-6)/12*PI,s=nrm([cos(a),sin(a)*.82,-.52]),y=s[1];FU.uSun=s;FU.uMoon=nrm([.74,.40,-.30]);const nt=ss(-.02,-.2,y);FU.uNight=nt;const el=Math.asin(cl(y,-.1,1))*57.3,am=1/(max(.02,sin(max(el,-.5)/57.3))+.15*max(el+3.885,1)**-1.253),tau=[.0604,.122,.279];
   if(y>-.045){const k=22*ss(-.045,.05,y);FU.uLC=tau.map((t,i)=>k*exp(-t*min(am,26)*[.5,.52,.58][i]));FU.uL=y<.015?nrm([s[0],.015,s[2]]):s}else{const k=ss(-.045,-.15,y);FU.uLC=[.13*k,.19*k,.31*k];FU.uL=FU.uMoon}
   FU.uCov=mix(.46,.36,nt);FU.uHaze=mix(mix(.0005,.0012,exp(-((y/.16)**2))),.0030,nt);G.ex=mix(mix(1.1,.40,ss(-.02,.42,y)),7.5,ss(.05,-.15,y));G.sat=mix(1.12,1.0,exp(-((y/.2)**2)));const on=ss(.34,.06,y)*(MOV.on?MOV.dim:1);G.on=on;if(MOV.on)G.ex*=mix(.58,1,MOV.dim);/* fog lies on the marsh */if(MA.fog)FU.uHaze=mix(FU.uHaze,mix(.0085,.0125,nt),MA.fog);if(MOV.haze)FU.uHaze=MOV.haze;landLook();FU.uLm=mul([1,.44,.135],on*6.6/G.ex);FU.uGl=on*2.6/G.ex+.03;FU.uGlo=1/G.ex}
 const BL=new Float32Array(24);function blobs(){BL.fill(0);if(!P.at)return;const gy=P.p[1]-(P.jy||0);const st=(i,q,r)=>{BL[i*4]=q[0];BL[i*4+1]=gy;BL[i*4+2]=q[2];BL[i*4+3]=r};const l=P.at(KN.L_Foot,[0,0,.03]),r=P.at(KN.R_Foot,[0,0,.03]);st(0,l,.17);st(1,r,.17);st(2,P.p,.46);let i=3;for(const e of[...MATES.filter(m=>m.vis&&!m.row),...PUB.in?PUB.folk.filter(f=>!f.sit&&!f.job):SM.in?SM.folk:HM?.calm?HM.folk:FOES])if(i<6&&!e.kr&&!e.dead&&(e.gone||0)<.5&&dist(e.p,cam.p)<16){BL[i*4]=e.p[0];BL[i*4+1]=e.p[1]-(e.jy||0);BL[i*4+2]=e.p[2];BL[i*4+3]=.42;i++}FU.uBl=BL}
 function lights(t){blobs();if(!LP.rt)lampPaint([]);const m=ROOM?max(lite()?5:8,QS[opt.q].lamps):QS[opt.q].lamps,on=ROOM||G.on>.001;let live=[];if(ROOM)live=LAMPS.filter(l=>!l.off&&!l.dim);else if(on){const s=lampSort();live=s[0];lampPaint(s[1])}FU.uPn=on&&!ROOM?1:0;
-  const c=MOV.on?add(cam.p,cam.f,ROOM?1:6):add(P.p,cam.f,6),L=live.map(l=>({p:l.p,w:l.w,o:l.o,d:dist(l.p,c)-(l.w>1.4?3:0)}));if(on)for(const f of FOLK)if(f.fire)L.push({p:f.fire,w:.8,o:f.o,d:dist(f.fire,c)-4});L.sort((a,b)=>a.d-b.d);/* one far off lights nothing that is seen well */while(!ROOM&&L.length&&L[L.length-1].d>70)L.pop();
-  const nl=FU.uLn=min(m,L.length),far=L[nl]?L[nl].d:99;for(let i=0;i<nl;i++){const l=L[i],fd=ss(0,7,far-l.d),fl=.90+.06*sin(t*11+l.o*5)+.05*sin(t*17.3+l.o*3)+.04*sin(t*5.1+l.o);FU.uLi.set([...l.p,l.w*fl*fd],i*4)}}
+  const c=MOV.on?add(cam.p,cam.f,ROOM?1:6):add(P.p,cam.f,6),L=live.map(l=>({l,p:l.p,w:l.w,o:l.o,d:dist(l.p,c)-(l.w>1.4?3:0)}));if(on)for(const f of FOLK)if(f.fire)L.push({p:f.fire,w:.8,o:f.o,d:dist(f.fire,c)-4});L.sort((a,b)=>a.d-b.d);/* one far off lights nothing that is seen well */while(!ROOM&&L.length&&L[L.length-1].d>70)L.pop();
+  const nl=FU.uLn=min(m,L.length),far=L[nl]?L[nl].d:99;for(let i=0;i<nl;i++){const l=L[i],fd=ss(0,7,far-l.d),fl=.90+.06*sin(t*11+l.o*5)+.05*sin(t*17.3+l.o*3)+.04*sin(t*5.1+l.o);FU.uLi.set([...l.p,l.w*fl*fd],i*4);FU.uLq.set(l.l?lampTint(l.l):NOTINGE,i*3)}}
 function flame(p,t,o,k){const vb=k;for(let i=0;i<9;i++){const q=(t*1.5+i/9+o)%1,w=.05*sin(t*7+i*2.1+o*9)*q,s=(.15*(1-q)**.8+.02);spr([p[0]+w,p[1]+q*.52,p[2]+w*.6],s,2.8*vb*(1-q*.5),1.05*vb*(1-q)**1.3,.20*vb*(1-q)**3)}spr(add(p,[0,.16,0]),.95,.34*vb,.125*vb,.03*vb,1)}
 /* shadow camera is a box, not a cone */
 const boxPl=m=>[[0,1],[0,-1],[1,1],[1,-1]].map(([i,s])=>{const p=[m[3]+s*m[i],m[7]+s*m[4+i],m[11]+s*m[8+i],m[15]+s*m[12+i]],l=hypot(p[0],p[1],p[2])||1;return p.map(x=>x/l)});
@@ -9206,4 +9209,4 @@ BOX.start(()=>{const s=document.createElement('script');s.textContent=document.g
       b=document.createElement('button');b.id='newer';b.textContent='Update the game';b.style.cssText='background:#e9bd62;color:#1d1815';b.onclick=async()=>{b.disabled=true;b.textContent='Updating';/* past the browser's own cache */try{await(await fetch(location.href.split('#')[0],{cache:'reload'})).text()}catch(e){}location.reload()};document.getElementById('go').after(b)}catch(e){}};
   look();document.addEventListener('visibilitychange',look);
   /* keep the files on the phone, once the game runs so it does not slow the start. The page is asked for once more and handed over only if it is still this version */
-  const sw=navigator.serviceWorker;if(sw){const go=async()=>{if(!window.G?.ready)return setTimeout(go,2000);try{await sw.register('sw.js',{updateViaCache:'none'});const w=(await sw.ready).active,html=await(await fetch('./',{cache:'no-cache'})).text();if(html.includes(`('${V}',[`))w.postMessage({keep:KEEP,v:V,html})}catch(e){}};setTimeout(go,4000)}})('8e021f20e51b',["knight.js?h=7bfde303c26050d4","royal_parts.js?h=e300b759459608ef","dragon.js?h=aee1d6655b6ff159","body.js?h=a67faf25c0845300","jack.js?h=9b38c95dc014b45f","icons.js?h=b2b8a7e0887c86f8","kraken.js?h=5b521cc8aedb821e","gargoyle.js?h=844841926a90aa18","trollbody.js?h=801970e537d7203c","riderbody.js?h=1237b269107298ca","bonesbody.js?h=1ca8c3446f17d401","viking.js?h=58c0388d06e1caa8","pirate.js?h=57225ab3cc2e2ecf","wayland.js?h=8b9429739d568bc2","guard.js?h=2441eb7e2c598bb0","dockhand.js?h=f4a7639bd39b5b35","rook.js?h=8baf54989cc288c9","frost.js?h=2e61ed5c04acc670","bone.js?h=71cabda93056df34","storm.js?h=ccd23f0ec2d2bf02","magma.js?h=6bb1ee7aa14b93ac","scythe.js?h=e918d3c95cf2c324","skullham.js?h=81640d66438b22ec","lavasword.js?h=8ea04c2fd76e4d5e","gemaxe.js?h=3196e71ca1e3aa6b","firescythe.js?h=abf272159440fd26","rooksword.js?h=5818d5d3ca40f7dc","sickle.js?h=7f36816a3af2eefe","saber.js?h=77b0a82e872cac57","molten.js?h=d5b5dbaaa7f37501","voices.js?h=35a89f27315b37d8","sounds.js?h=25d1e195197b20d0","newhero.js?h=7f1bcdce16f3084f","world.js?h=a73f0be850916b92","orcbody.js?h=967c6d86601b241c","hunterbody.js?h=027e591a23645ab4","jaw.js?h=cbf3549f498db33f"])</script></body></html>
+  const sw=navigator.serviceWorker;if(sw){const go=async()=>{if(!window.G?.ready)return setTimeout(go,2000);try{await sw.register('sw.js',{updateViaCache:'none'});const w=(await sw.ready).active,html=await(await fetch('./',{cache:'no-cache'})).text();if(html.includes(`('${V}',[`))w.postMessage({keep:KEEP,v:V,html})}catch(e){}};setTimeout(go,4000)}})('c1efcb754048',["knight.js?h=7bfde303c26050d4","royal_parts.js?h=e300b759459608ef","dragon.js?h=aee1d6655b6ff159","body.js?h=a67faf25c0845300","jack.js?h=9b38c95dc014b45f","icons.js?h=b2b8a7e0887c86f8","kraken.js?h=5b521cc8aedb821e","gargoyle.js?h=844841926a90aa18","trollbody.js?h=801970e537d7203c","riderbody.js?h=1237b269107298ca","bonesbody.js?h=1ca8c3446f17d401","viking.js?h=58c0388d06e1caa8","pirate.js?h=57225ab3cc2e2ecf","wayland.js?h=8b9429739d568bc2","guard.js?h=2441eb7e2c598bb0","dockhand.js?h=f4a7639bd39b5b35","rook.js?h=8baf54989cc288c9","frost.js?h=2e61ed5c04acc670","bone.js?h=71cabda93056df34","storm.js?h=ccd23f0ec2d2bf02","magma.js?h=6bb1ee7aa14b93ac","scythe.js?h=e918d3c95cf2c324","skullham.js?h=81640d66438b22ec","lavasword.js?h=8ea04c2fd76e4d5e","gemaxe.js?h=3196e71ca1e3aa6b","firescythe.js?h=abf272159440fd26","rooksword.js?h=5818d5d3ca40f7dc","sickle.js?h=7f36816a3af2eefe","saber.js?h=77b0a82e872cac57","molten.js?h=d5b5dbaaa7f37501","voices.js?h=35a89f27315b37d8","sounds.js?h=25d1e195197b20d0","newhero.js?h=7f1bcdce16f3084f","world.js?h=a73f0be850916b92","orcbody.js?h=967c6d86601b241c","hunterbody.js?h=027e591a23645ab4","jaw.js?h=cbf3549f498db33f"])</script></body></html>
