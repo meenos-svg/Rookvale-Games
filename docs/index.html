@@ -3109,7 +3109,7 @@ const manSay=e=>{const o=HOMES.castle.o,A=e.atk;return[e.sid-CS.hall.id*8,e.gen,
 function hallSay(){const o=HOMES.castle.o,e=CS.rk,x={s:[CS.down,CS.head,r2(min(CS.ht,99)),CS.rook,CS.gateTo?1:0,CS.suits.reduce((a,f,i)=>a|(f&&f.still?1<<i:0),0)],m:FOES.filter(e=>e.sh===CS.hall&&!e.beast&&!((e.gone||0)>1)&&!(e.dead>3)).map(manSay)};if(e&&!e.dead)x.r=[e.gen,max(1,Math.round(e.hp)),RKS.indexOf(e.st),e.k||0,r2(min(e.t,99)),r2(e.p[0]-o[0]),r2(e.p[2]-o[2]),r2(turnTo(e.yaw)),e.tg??TOG.lot,r2(cl(e.stag,0,9))];return x}
 const HALLN=[-40,40],goodHall=c=>!!c&&rowsOk([c.s],6,1,[[0,1e6],[0,3],[0,99],[0,3],[0,1],[0,255]])&&[0,1,3,4,5].every(i=>int(c.s[i],0,1e6))&&rowsOk(c.m,14,9,[[0,8],[1,1e6],HALLN,HALLN,[-4,4],[0,CSN.head.hp],[0,9],[-1,3],LOTN,[-1,1],[0,1e6],[-1,2],[.2,4],[0,4]])&&c.m.every(r=>int(r[0],0,8)&&int(r[11],-1,2))&&(c.r===undefined||rowsOk([c.r],10,1,[[1,1e6],[0,CSN.rook.hp],[0,7],[0,1e6],[0,99],HALLN,HALLN,[-4,4],LOTN,[0,9]])&&int(c.r[2],0,7));
 function hallHear(c,now){const o=HOMES.castle.o,g=CS.hall,[down,head,ht,rook,gate,still]=c.s;
-  if(head!==CS.head){if(CS.hm&&(head===0||head===3)){CS.hm.gone=2;CS.hm=null}headGo(head,ht)}else if(abs(CS.ht-ht)>.6)CS.ht=ht;if(gate)CS.gateTo=1;
+  if(head!==CS.head){if(CS.hm&&(head===0||head===3)){CS.hm.gone=2;CS.hm=null}headGo(head,ht)}else if(abs(CS.ht-ht)>.6)CS.ht=ht;if(gate)CS.gateTo=1;/* the hall has begun anew (the open world): the way up is shut again and the birds are back */else if(CS.rook===3&&rook===0){CS.rook=CS.gateTo=0;CS.rub=null;FLK.mode='';flockSet('raft')}
   for(let i=0;i<8;i++){const f=CS.suits[i],w=c.m.some(r=>r[0]===i&&r[5]>0);if(still>>i&1){if(!f)suitBack(i)}else if(f&&!w){/* it fell before he came in */FOLK.splice(FOLK.indexOf(f),1);CS.suits[i]=null;const p=[...f.p];p[0]-=sign(p[0]-o[0])*1.8;CS.heaps.push({p,a:i,t:0,i});(CS.back??=[]).push([G.t+CSN.again,i])}}
   const on=new Set;
   for(const[j,gen,x,z,y,hp,st,cd,tg,sd,an,ac,ad,at]of c.m){const sid=g.id*8+j;on.add(gen);let e=FOES.find(e=>e.sid===sid&&e.gen===gen);if(!e){if(hp<=0||SH.paid[sid]===gen)continue;if(j===8){if(CS.hm)CS.hm.gone=2;e=headSpawn(gen)}else{if(!CS.suits[j])suitBack(j);e=CS.suits[j];suitWake(e,gen)}e.an=-1}
@@ -3705,7 +3705,7 @@ const homeGo=H=>{if(HM!==H)fadeTo(()=>homeMove(H))};
     if(H.secret)placeSeen(H);if(from){H.left=from.left;FOLK.splice(1);from.in=0}else H.left=FOLK.splice(1).filter(f=>!f.foe);FOLK.push(...H.folk);H.in=1;HM=ROOM=H;H.day=-1;P.p=inHome(0,0,H.d-2);P.yaw=0;if(from?.up===H&&from.land){P.p=inHome(from.land.p[0],0,from.land.p[1]);P.yaw=from.land.yaw}P.p[1]=H.floor(P.p[0],P.p[2])}
   else{const o=HM;FOLK.splice(1);FOLK.push(...o.left);o.in=0;HM=null;const y=o.yin+PI;P.p=[o.out[0]+sin(y)*1.6,o.y??TY,o.out[1]-cos(y)*1.6];P.p[1]=floorAt(P.p[0],P.p[2]);P.yaw=turnTo(y);roomLeft()}
   arrived()}
-const homeFree=()=>!P.row&&!P.dead&&!PUB.fade&&(HM||!ROOM),homeQuiet=()=>!FOES.some(e=>!e.dead)&&!(HM===HOMES.castle&&!castleQuiet());
+const homeFree=()=>!P.row&&!P.dead&&!PUB.fade&&(HM||!ROOM),homeQuiet=()=>/* the hall is never empty in the open world: out he may when nobody is near him */OW.on&&HM===HOMES.castle?!FOES.some(e=>!e.dead&&hd(e,P)<8):!FOES.some(e=>!e.dead)&&!(HM===HOMES.castle&&!castleQuiet());
 function homeAsk(){if(!homeFree()||HL.carry||SHOP.open||TDS.open||BNK.open)return'';if(HM){const a=HM.ask();if(a)return a;return homeFar(HM)<2.1&&homeQuiet()?HM.leave||'Step outside':''}const H=nextHome();return homeFar(H)<2.1&&!G.fight?H.go||'Go inside':''}
 function homeUse(){const a=homeAsk();if(HM&&a===(HM.leave||'Step outside'))homeGo(HM.up||null);else if(HM&&a)HM.use(a);else if(a)homeGo(nextHome());return!!a}
 function homeTick(dt,g){const t=G.t;
@@ -8064,7 +8064,7 @@ const shMine=g=>!TOG.on||!g||!!g.run,/* this phone decides about him */ownsFoe=e
 const shNow=()=>{SH.say=2};
 const shKnown=m=>m.r===placeNo()&&clockS()-m.rx<7,shFit=(m,g)=>shKnown(m)&&!m.dead&&(!m.row||!!g?.sea)&&!m.net.q;
 /* whom he is after */function shGoal(e){if(!TOG.on||e.tg===undefined||e.tg===TOG.lot)return P;return MATES.find(m=>m.net.h[2]===e.tg)||P}
-/* everyone he could go for */const shHeroes=(p,r=SHT.aim)=>{const near=f=>hypot(f.p[0]-p[0],f.p[2]-p[2])<r;return[...shHere()&&!P.dead&&near(P)?[P]:[],...TOG.on?MATES.filter(m=>shFit(m)&&near(m)):[]]};
+/* everyone he could go for */let shHeroes=(p,r=SHT.aim)=>{const near=f=>hypot(f.p[0]-p[0],f.p[2]-p[2])<r;return[...shHere()&&!P.dead&&near(P)?[P]:[],...TOG.on?MATES.filter(m=>shFit(m)&&near(m)):[]]};
 /* nobody within r of this place */const shClear=(x,z,r)=>!TOG.on||!MATES.some(m=>shFit(m)&&hypot(m.p[0]-x,m.p[2]-z)<r);
 const shShare=e=>TOG.on&&e.chief?1/(1+SHT.tough*max(0,shHeroes(e.p,SHT.by).length-1)):1;
 /* he has struck it or was struck by it */const shPart=e=>{if(e.sh)SH.part[e.sid]=e.gen},shHelped=e=>!TOG.on||!e.sh||SH.part[e.sid]===e.gen;
@@ -8125,7 +8125,7 @@ const shFix=(e,q,dt)=>{if(e.fix){const k=damp(6,dt);for(const i of[0,1]){q[i*2]+
    A player signs in with a player name and a password. His hero there is another one than those on this phone: BOX plays him as hero number OPEN, and the page starts again for that. What counts (experience, gear, things, gold, talents) comes from the server in owMe and is only shown here; what this phone would work out by itself is thrown away, see owRules.
    The camps come from the server as in share.js they come from a friend's phone. This phone says where the hero is (tell in together.js), what he strikes and how strong a part of a plain hit it was, what hurt him, what he picks up and puts on. The server decides what comes of it.
    Shops, forge, gem cutter, bank and merchants: opentown.js.
-   Closed in there: the story, some houses, boats, the pier, raid, kraken, dragons, hunter and castle.
+   Closed in there: the story, some houses, boats, the pier, raid and kraken.
    OW.ready: he stands in the world and his things are here */
 const OW={on:BOX.on===BOX.OPEN&&!!window.TOGETHER?.open,ws:null,st:'',ready:0,heroes:[],view:'',note:'',hits:[],hitAt:0,tal:'',talAt:0,m:null,took:null,tries:0,again:0,off:0,busy:0,invite:0},OWT={gap:.12,quiet:5.5,most:[14,26]};
 const owHas=()=>!!window.TOGETHER?.open,owSay=m=>{if(OW.ws?.readyState===1){OW.ws.send(JSON.stringify(m));return true}return false};
@@ -8135,7 +8135,7 @@ function owLink(){if(OW.ws||OW.off)return;clearTimeout(OW.again);OW.st='Connecti
   w.onmessage=e=>{if(w!==OW.ws)return;let m;try{m=JSON.parse(e.data)}catch(x){return}if(Object.hasOwn(OWGOT,m.t))OWGOT[m.t](m)};
   w.onclose=()=>{if(w!==OW.ws)return;OW.ws=null;OW.busy=0;owAlone();if(OW.off)return;OW.st='The open world does not answer. Trying again';if(OW.on||OW.view){/* wait longer after each try */OW.again=setTimeout(owLink,min(30,2**++OW.tries)*1000*(.7+R()*.6))}owDraw();menu()};owDraw()}
 /* nobody and nothing of the server is left standing when the line is cut */
-function owAlone(){const was=OW.in;OW.in=0;if(!OW.on)return;TOG.link=null;TOG.sent=null;for(const m of[...MATES])gone(m.id,1);for(const g of SHG)if(g.by){g.by='';if(g.C)for(const s of g.C.slots){if(s.e&&!s.e.dead)s.e.gone=2;s.e=null}}if(was&&G.state==='play')say('Connection lost. Trying again',3)}
+function owAlone(){const was=OW.in;OW.in=0;if(!OW.on)return;TOG.link=null;TOG.sent=null;for(const m of[...MATES])gone(m.id,1);for(const g of SHG)if(g.by)owQuiet(g);if(was&&G.state==='play')say('Connection lost. Trying again',3)}
 function owCut(){const w=OW.ws;clearTimeout(OW.again);OW.ws=null;OW.busy=0;w?.close();owAlone()}
 const owKnown=()=>{const t=store.get('owTok','');return typeof t==='string'?t:''};
 const OWGOT={
@@ -8150,15 +8150,18 @@ const OWGOT={
   m(m){if(m.me)owMe(m.me);owFoes(m)},
   worlds(){}};
 /* ---------- the monsters near him ---------- */
-function owFoes(q){const now=clockS(),L=[];for(const[id]of q.g||[]){const g=shOf(id);if(!g?.C)continue;Object.assign(g,{by:'srv',term:1,heard:now});if(shHere(g)&&g.me()&&g.zone(P.p)&&G.state!=='title')L.push(g)}
+function owFoes(q){const now=clockS(),L=[];for(const[id]of q.g||[]){const g=shOf(id);if(!g)continue;Object.assign(g,{by:'srv',term:1,heard:now});if(shHere(g)&&g.me()&&g.zone(P.p)&&G.state!=='title')L.push(g)}
   for(const[sid,gen]of q.w||[]){const e=shFoe(sid,gen);if(e)shEnd(sid,gen,e)}
-  /* no more than the phone can draw: the nearest, and those already here a little longer */const most=OWT.most[lite()?0:1],d=r=>hypot(r[3]-P.p[0],r[4]-P.p[2])-(shFoe(r[0],r[1])?9:0);let f=q.f||[];if(f.length>most)f=[...f].sort((a,b)=>d(a)-d(b)).slice(0,most);shCamps(L,f,now)}
+  /* no more than the phone can draw: the nearest, and those already here a little longer */const most=OWT.most[lite()?0:1],d=r=>hypot(r[3]-P.p[0],r[4]-P.p[2])-(shFoe(r[0],r[1])?9:0);let f=q.f||[];if(f.length>most)f=[...f].sort((a,b)=>d(a)-d(b)).slice(0,most);shCamps(L,f,now);
+  /* the bosses: the same reports a friend's phone would send (share.js) */if(q.d&&L.includes(WYF.g))wyrmHear(q.d,now);if(L.includes(HN.g))huntHear(q.h||null,now);if(q.c&&L.includes(CS.hall))hallHear(q.c,now);if(L.includes(CS.yard))gargHear(q.o||null,now)}
+/* nobody looks after them any more */
+function owQuiet(g){g.by='';if(g.C){for(const s of g.C.slots){if(s.e&&!s.e.dead)s.e.gone=2;s.e=null}return}if(g===CS.yard){if(CS.gg)gargRest()}else if(g===HN.g){if(HN.e)huntOff(9)}else if(g===WYF.g){wyrmOut();if(WYR.J)wyrmHome();Object.assign(WYF,{st:'sleep',t:0,n:0,gen:0})}else if(g===CS.hall)for(const e of FOES)if(e.sh===g&&!e.dead)e.gone=2}
 /* ---------- his own things, as the server has them ---------- */
 const owPut=(to,o,no)=>{for(const k in to)if(Object.hasOwn(o,k))to[k]=o[k];else if(no!==undefined)to[k]=no};
 function owMe(o){const first=!OW.ready,was={},gold0=SM.gold,bag0={...BAG},took=OW.took,n0=took&&BAG[took.id];if(!o||!o.XP||!o.GEAR||!o.BAG)return;for(const k in SKILLS)was[k]=levelOf(k);const arms=GEAR.sword+','+GEAR.off,dress=JSON.stringify(GEAR),again=owPicked();
   owPut(XP,o.XP);XP.road=roadFrom({...o.XP,rv:o.rv});if(first&&CLN.includes(o.pro?.c)){PRO.c=o.pro.c;PRO.t=o.pro.t||{};PRO.free=1}owPut(GEAR,o.GEAR);owPut(BAG,o.BAG,0);owPut(BEAT,o.BEAT||{},0);SM.gold=o.gold;SM.ore=o.ore||0;store.set('kit',o.KIT||{});store.set('need',1);owTown(o,first);kitLoad();again();
   if(dress!==JSON.stringify(GEAR)||first){bodyFit();CP=null;if(!first)clang(.10,1.2)}if(first||arms!==GEAR.sword+','+GEAR.off){P.wp=ownSword();P.aq=null;P.atk=P.lq=null}store.set('gear2',GEAR);store.set('bag',BAG);
-  DROPS=(o.ground||[]).map(([n,id,c,p])=>{const i=GEARITEM(id);if(!i)return null;const q=c?copyIn(i,c):null;return{n,...i.slot==='sword'?{k:WPN[i.v]}:{k:'bundle',i},c:q,g:q?.g||0,p:[p[0],floorAt(p[0],p[2]),p[2]],a:n*2.4}}).filter(Boolean);OWD.lie=DROPS;if(ROOM)DROPS=[];
+  OWD.lie=(o.ground||[]).map(([n,id,c,p,r=0])=>{const i=GEARITEM(id);if(!i)return null;const q=c?copyIn(i,c):null;return{n,...i.slot==='sword'?{k:WPN[i.v]}:{k:'bundle',i},c:q,g:q?.g||0,p:[...p],r,a:n*2.4}}).filter(Boolean);owLie();
   if(first){talSave();barLoad();barDraw();PRO.lv=combatLevel();OW.tal=JSON.stringify(PRO.t);P.hp=P.mx;if(isMage())P.pw=PW.max;OW.ready=1;OW.view='';owDraw();menu();return}
   if(!took)owBits(bag0);if(SM.gold>gold0&&!OWD.calm){const n=SM.gold-gold0;SM.gold=gold0;OW.gold(n,add(P.p,[0,1.9,0]))}
   /* the end of a monster, and healing */expPop(+o.pay||0,add(P.p,[0,2.5,0]));expPop(+o.heal||0,add(P.p,[0,2.8,0]),' for healing');
@@ -8172,9 +8175,9 @@ function owRules(){owTownRules();OW.gold=gold;gold=()=>{};
   shHit=(e,dm,dir,w,how)=>{if(how===2){owSay({t:'hurt',r:[e.sid,e.gen,2]});return}const[m,b]=OW.m||[dm/max(1,hitOf(P.wp)),0];if(OW.hits.length<24)OW.hits.push([e.sid,e.gen,cl(r2(m),.01,6),b,r2(cl(dir[0],-1,1)),r2(cl(dir[2],-1,1))]);e.hitAt=clockS()};
   /* it falls; what it leaves comes from the server */foeFalls=(e)=>{if(e.dead)return;foeSay(e,'die');e.hp=0;e.dead=.001;e.stag=0;e.atk=null;e.block=false;e.lost=1;G.kills=(G.kills||0)+1;e.wild?.over?.(e)};
   wear=(o,c)=>{o=offRule(o);const L=Object.keys(o),i=c&&L.length===1&&(L[0]==='off'&&o.off>=OFFW?ITEMS.find(i=>i.slot==='sword'&&i.v===o.off-OFFW):ITEMS.find(i=>i.slot===L[0]&&i.v===o[L[0]]));owSay({t:'wear',o,at:i?copies(i.id).indexOf(c):-1})};
-  take=()=>{const d=G.item;if(!d||P.dead||!owSay({t:'take',n:d.n}))return;OW.took={id:dropItem(d).id};DROPS.splice(DROPS.indexOf(d),1);G.item=null};
+  take=()=>{const d=G.item;if(!d||P.dead||!owSay({t:'take',n:d.n}))return;OW.took={id:dropItem(d).id};DROPS.splice(DROPS.indexOf(d),1);OWD.lie=OWD.lie.filter(q=>q!==d);G.item=null};
   /* there is no page of names in there */pageDraw=()=>{if($('pageB'))$('pageB').hidden=true};
-  shTick=()=>{const now=clockS();owTownTick();G.won=true;WL_.t=1e9;for(const g of SHG)if(g.by&&now-g.heard>OWT.quiet){g.by='';for(const s of g.C.slots){if(s.e&&!s.e.dead)s.e.gone=2;s.e=null}}
+  shTick=()=>{const now=clockS();owTownTick();G.won=true;WL_.t=1e9;for(const g of SHG)if(g.by&&now-g.heard>OWT.quiet)owQuiet(g);
     if(OW.hits.length&&now-OW.hitAt>OWT.gap){OW.hitAt=now;owSay({t:'h',r:OW.hits.splice(0,8)})}
     if(OW.ready&&now-OW.talAt>1){OW.talAt=now;const t=JSON.stringify(PRO.t);if(t!==OW.tal&&owSay({t:'tal',o:PRO.t}))OW.tal=t}};
   shWant=()=>0;shOut=()=>{};ftTick=()=>{};spawnWave=()=>{};togAuto=()=>{};tooMany=()=>{};storyFell=()=>{};
@@ -8218,7 +8221,7 @@ function owInit(){if(!owHas()){OW.on=false;return}
    In there the server has the last word on what he owns (rookvale-3d/server/town.js). The pages are the ones of the normal game; what their buttons do is replaced here: owDeal asks, and only when the answer is yes the thing rings and shows. The answer brings his things with it (owMe).
    One thing at a time (OWD.busy), so that two quick taps do not buy twice. Things used up (owUse) work at once and are told to the server beside that.
    OWIN: the houses that open there. A new one needs its way through DEALS in town.js, if anything in it changes what he owns */
-const TREATS_=['goods1','goods2',...Object.keys(TREAT),...Object.keys(FOOD)],OWD={n:0,used:-9,busy:0,at:0,wait:new Map(),calm:0,lie:null,wasIn:null},OWIN=['shop','arms','mail','bank','chapel'],owShut=H=>OW.on&&!OWIN.some(k=>HOMES[k]===H),pieceKey=c=>JSON.stringify(copyOut(c));
+const TREATS_=['goods1','goods2',...Object.keys(TREAT),...Object.keys(FOOD)],OWD={n:0,used:-9,busy:0,at:0,wait:new Map(),calm:0,lie:null,wasIn:null},OWIN=['shop','arms','mail','bank','chapel','castle'],owShut=H=>OW.on&&!OWIN.some(k=>HOMES[k]===H),pieceKey=c=>JSON.stringify(copyOut(c));
 /* always false: nothing has happened yet when it comes back */
 function owDeal(q,then){const now=clockS();if(OWD.busy&&now-OWD.at<5)return false;if(!OW.in||!OW.ready||!owSay({t:'deal',i:++OWD.n,q})){note('No connection to the open world right now.',3);return false}OWD.busy=OWD.n;OWD.at=now;OWD.wait.set(OWD.n,then);return false}
 const owUse=id=>{OWD.used=clockS();owSay({t:'deal',i:++OWD.n,q:{k:'use',id}})};
@@ -8248,9 +8251,10 @@ function owTownRules(){Object.defineProperty(TDS,'now',{get:()=>Date.now()/1000+
     const tell=(f,k,id)=>()=>{const n=BAG[id];f();if(BAG[id]!==n)owSay({t:'deal',i:++OWD.n,q:{k}})};mapMake=tell(k,'map',BLANK);mapStart=tell(b,'chart',BLANK)}
   /* earned capes are not given out in there yet */capeGive=()=>false}
 /* what the button beside him does there */
-const owAsk=()=>pubAsk()||homeAsk()||kingAsk()||smithAsk()||tradeAsk()||lampsAsk(),owDo=()=>pubUse()||homeUse()||kingSee()||smithUse()||tradeUse()||lampsUse();
+const owAsk=()=>pubAsk()||homeAsk()||castleAsk()||kingAsk()||smithAsk()||tradeAsk()||lampsAsk(),owDo=()=>pubUse()||homeUse()||castleUse()||kingSee()||smithUse()||tradeUse()||lampsUse();
 /* coming out of a house: what lay on the ground outside lies there still */
-function owTownTick(){if(OWD.busy&&clockS()-OWD.at>8){OWD.wait.delete(OWD.busy);OWD.busy=0}if(OWD.wasIn&&!ROOM&&OWD.lie)DROPS=OWD.lie;OWD.wasIn=ROOM;if(ROOM&&DROPS.length)DROPS=[]}
+function owTownTick(){if(OWD.busy&&clockS()-OWD.at>8){OWD.wait.delete(OWD.busy);OWD.busy=0}if(OWD.wasIn!==placeNo())owLie()}
+/* what lies where he is: in the castle, or outside */function owLie(){const r=OWD.wasIn=placeNo();DROPS=(OWD.lie||[]).filter(d=>d.r===r);for(const d of DROPS)d.p[1]=floorAt(d.p[0],d.p[2])}
 /* ---------- the horde at the troll's bridge ----------
    Beat the drum at the foot of the bridge and the king's dead come up out of the marsh in waves, and with the last one the Catchpole. The troll helps: he throws boulders. It is a step of the story once (story.js, step drum), and stays there for everybody to beat again: every win makes the next drum one level harder and better paid.
    The monsters are the walkers of dead.js in FOES. The horde is a camp of its own, HZ.C, that wildTick does not know: it is filled here, wave by wave, and is a group of SHG (share.js), so friends share it: one phone runs it and tells the others what stands there and how far it is (hordeSay, hordeHear). More heroes, more dead.
@@ -10146,4 +10150,4 @@ BOX.start(()=>{const s=document.createElement('script');s.textContent=document.g
       b=document.createElement('button');b.id='newer';b.textContent='Update the game';b.style.cssText='background:#e9bd62;color:#1d1815';b.onclick=async()=>{b.disabled=true;b.textContent='Updating';/* past the browser's own cache */try{await(await fetch(location.href.split('#')[0],{cache:'reload'})).text()}catch(e){}location.reload()};document.getElementById('go').after(b)}catch(e){}};
   look();document.addEventListener('visibilitychange',look);
   /* keep the files on the phone, once the game runs so it does not slow the start. The page is asked for once more and handed over only if it is still this version */
-  const sw=navigator.serviceWorker;if(sw){const go=async()=>{if(!window.G?.ready)return setTimeout(go,2000);try{await sw.register('sw.js',{updateViaCache:'none'});const w=(await sw.ready).active,html=await(await fetch('./',{cache:'no-cache'})).text();if(html.includes(`('${V}',[`))w.postMessage({keep:KEEP,v:V,html})}catch(e){}};setTimeout(go,4000)}})('f3ae036a8d84',["knight.js?h=7bfde303c26050d4","royal_parts.js?h=e300b759459608ef","dragon.js?h=aee1d6655b6ff159","body.js?h=a67faf25c0845300","jack.js?h=9b38c95dc014b45f","icons.js?h=d9e8d956e3aadebb","kraken.js?h=5b521cc8aedb821e","gargoyle.js?h=844841926a90aa18","trollbody.js?h=801970e537d7203c","riderbody.js?h=1237b269107298ca","bonesbody.js?h=1ca8c3446f17d401","viking.js?h=58c0388d06e1caa8","pirate.js?h=57225ab3cc2e2ecf","wayland.js?h=8b9429739d568bc2","guard.js?h=2441eb7e2c598bb0","dockhand.js?h=f4a7639bd39b5b35","rook.js?h=8baf54989cc288c9","frost.js?h=2e61ed5c04acc670","bone.js?h=71cabda93056df34","storm.js?h=ccd23f0ec2d2bf02","magma.js?h=6bb1ee7aa14b93ac","dawn.js?h=84a7b89b36dae63b","candle.js?h=b5e29ae9b20ecb39","warden.js?h=e89bb6ff4845ab8f","scythe.js?h=e918d3c95cf2c324","skullham.js?h=81640d66438b22ec","lavasword.js?h=8ea04c2fd76e4d5e","gemaxe.js?h=3196e71ca1e3aa6b","firescythe.js?h=abf272159440fd26","rooksword.js?h=5818d5d3ca40f7dc","sickle.js?h=7f36816a3af2eefe","saber.js?h=77b0a82e872cac57","molten.js?h=d5b5dbaaa7f37501","matins.js?h=70f1283f6390c178","nightwatch.js?h=533de1b6ab2d58d7","voices.js?h=35a89f27315b37d8","sounds.js?h=25d1e195197b20d0","newhero.js?h=d300311f0c1377d1","world.js?h=b847f5c29f61c9e0","orcbody.js?h=967c6d86601b241c","hunterbody.js?h=027e591a23645ab4","jaw.js?h=cbf3549f498db33f"])</script></body></html>
+  const sw=navigator.serviceWorker;if(sw){const go=async()=>{if(!window.G?.ready)return setTimeout(go,2000);try{await sw.register('sw.js',{updateViaCache:'none'});const w=(await sw.ready).active,html=await(await fetch('./',{cache:'no-cache'})).text();if(html.includes(`('${V}',[`))w.postMessage({keep:KEEP,v:V,html})}catch(e){}};setTimeout(go,4000)}})('bca9396b49f9',["knight.js?h=7bfde303c26050d4","royal_parts.js?h=e300b759459608ef","dragon.js?h=aee1d6655b6ff159","body.js?h=a67faf25c0845300","jack.js?h=9b38c95dc014b45f","icons.js?h=d9e8d956e3aadebb","kraken.js?h=5b521cc8aedb821e","gargoyle.js?h=844841926a90aa18","trollbody.js?h=801970e537d7203c","riderbody.js?h=1237b269107298ca","bonesbody.js?h=1ca8c3446f17d401","viking.js?h=58c0388d06e1caa8","pirate.js?h=57225ab3cc2e2ecf","wayland.js?h=8b9429739d568bc2","guard.js?h=2441eb7e2c598bb0","dockhand.js?h=f4a7639bd39b5b35","rook.js?h=8baf54989cc288c9","frost.js?h=2e61ed5c04acc670","bone.js?h=71cabda93056df34","storm.js?h=ccd23f0ec2d2bf02","magma.js?h=6bb1ee7aa14b93ac","dawn.js?h=84a7b89b36dae63b","candle.js?h=b5e29ae9b20ecb39","warden.js?h=e89bb6ff4845ab8f","scythe.js?h=e918d3c95cf2c324","skullham.js?h=81640d66438b22ec","lavasword.js?h=8ea04c2fd76e4d5e","gemaxe.js?h=3196e71ca1e3aa6b","firescythe.js?h=abf272159440fd26","rooksword.js?h=5818d5d3ca40f7dc","sickle.js?h=7f36816a3af2eefe","saber.js?h=77b0a82e872cac57","molten.js?h=d5b5dbaaa7f37501","matins.js?h=70f1283f6390c178","nightwatch.js?h=533de1b6ab2d58d7","voices.js?h=35a89f27315b37d8","sounds.js?h=25d1e195197b20d0","newhero.js?h=d300311f0c1377d1","world.js?h=b847f5c29f61c9e0","orcbody.js?h=967c6d86601b241c","hunterbody.js?h=027e591a23645ab4","jaw.js?h=cbf3549f498db33f"])</script></body></html>
